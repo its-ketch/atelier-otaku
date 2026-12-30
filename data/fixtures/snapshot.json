@@ -299,13 +299,33 @@
   ],
   "content": {
     "hero": {
+      "kicker": "Hecho a mano en Madrid",
       "title": "Tesoros hechos a mano, con un poco de magia",
       "subtitle": "Pendientes, llaveros y pequeñas piezas inspiradas en tus mundos favoritos. Hechos a mano en Madrid, listos para encontrar un hogar.",
+      "caption": "✦ Colección hecha a mano · Piezas únicas ✦",
       "imageId": "e1000001-0000-4000-8000-000000000001"
     },
     "about": {
+      "eyebrow": "El taller",
       "title": "Sobre Atelier Otaku",
+      "lead": "Piezas pequeñas, únicas y hechas con calma en Madrid. Así nace cada creación de Atelier Otaku.",
       "body": "Atelier Otaku nació de una mesa llena de cuentas, resinas y muchas ganas de crear. Hago piezas pequeñas y únicas inspiradas en el anime, los videojuegos, la fantasía y todo lo que brilla un poquito.\n\nCada pieza se piensa, se monta y se revisa a mano en Madrid. No hay producción en serie: lo que ves es lo que hay, y cada creación guarda esas pequeñas imperfecciones que la hacen especial.\n\nMe encanta imaginar objetos que acompañen el día a día: pendientes que llaman la atención, llaveros que cuentan una historia y broches que convierten un básico en algo tuyo.",
+      "processEyebrow": "Cómo trabajo",
+      "processTitle": "Hecho a mano, pieza a pieza",
+      "processCards": [
+        {
+          "title": "Diseño y montaje",
+          "body": "Cada pieza se piensa, se monta y se revisa a mano. No hay producción en serie: las pequeñas variaciones son parte del encanto de lo artesanal."
+        },
+        {
+          "title": "Materiales",
+          "body": "Trabajo con resina, cuentas de vidrio, acero inoxidable y latón ligero. En cada ficha indico los materiales concretos de esa pieza."
+        },
+        {
+          "title": "Cuidados",
+          "body": "Evita el agua, los perfumes y los golpes fuertes. Guarda tus piezas en un lugar seco y limpia las partes metálicas con un paño suave."
+        }
+      ],
       "imageId": "e1000002-0000-4000-8000-000000000002"
     },
     "commission": {
@@ -344,6 +364,6 @@
       "createdAt": "2026-12-01T10:00:00.000Z"
     }
   ],
-  "revision": "a7b5c7c1374c990367e2103483fc57bca5f067e433f9631221ceb3ecd2bd175c",
+  "revision": "6c1f835d33f22cc516250b61fc143563f60db0f27c568d5b94912cdd953dcda0",
   "publishedAt": "2026-12-14T10:00:00.000Z"
 }

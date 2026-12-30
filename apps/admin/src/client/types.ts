@@ -141,14 +141,26 @@ export interface ContentImage {
 }
 
 export interface HeroContent {
+  kicker?: string;
   title: string;
   subtitle: string;
+  caption?: string;
   imageId: string | null;
 }
 
-export interface AboutContent {
+export interface AboutProcessCard {
   title: string;
   body: string;
+}
+
+export interface AboutContent {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  body: string;
+  processEyebrow?: string;
+  processTitle?: string;
+  processCards?: AboutProcessCard[];
   imageId: string | null;
 }
 

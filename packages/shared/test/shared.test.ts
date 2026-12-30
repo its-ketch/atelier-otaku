@@ -338,6 +338,109 @@ test('content image alt text and content update input are validated', () => {
   );
 });
 
+test('hero and about optional copy fields are validated and trimmed', async () => {
+  const payload = makePayload([]);
+  const base = payload.content;
+
+  const legacy = siteContentUpdateInputSchema.safeParse({ content: base });
+  assert.equal(legacy.success, true);
+  if (legacy.success) {
+    assert.equal(legacy.data.content.hero.kicker, undefined);
+    assert.equal(legacy.data.content.about.lead, undefined);
+  }
+
+  const extended = {
+    content: {
+      ...base,
+      hero: { ...base.hero, kicker: '  Hecho a mano  ', caption: '  Piezas únicas  ' },
+      about: {
+        ...base.about,
+        eyebrow: '  El taller  ',
+        lead: '  Entradilla  ',
+        processEyebrow: '  Cómo trabajo  ',
+        processTitle: '  Paso a paso  ',
+        processCards: [
+          { title: ' Uno ', body: ' Texto uno ' },
+          { title: 'Dos', body: 'Texto dos' },
+          { title: 'Tres', body: 'Texto tres' },
+        ],
+      },
+    },
+  };
+  const parsed = siteContentUpdateInputSchema.safeParse(extended);
+  assert.equal(parsed.success, true);
+  if (parsed.success) {
+    assert.equal(parsed.data.content.hero.kicker, 'Hecho a mano');
+    assert.equal(parsed.data.content.hero.caption, 'Piezas únicas');
+    assert.equal(parsed.data.content.about.lead, 'Entradilla');
+    assert.equal(parsed.data.content.about.processCards?.[0]?.title, 'Uno');
+    assert.equal(parsed.data.content.about.processCards?.[0]?.body, 'Texto uno');
+  }
+
+  const cleared = {
+    content: {
+      ...extended.content,
+      hero: { ...extended.content.hero, kicker: '', caption: '' },
+      about: {
+        ...extended.content.about,
+        eyebrow: '',
+        lead: '',
+        processEyebrow: '',
+        processTitle: '',
+      },
+    },
+  };
+  assert.equal(siteContentUpdateInputSchema.safeParse(cleared).success, true);
+
+  const tooLong = {
+    content: {
+      ...extended.content,
+      hero: { ...extended.content.hero, kicker: 'x'.repeat(81) },
+    },
+  };
+  assert.equal(siteContentUpdateInputSchema.safeParse(tooLong).success, false);
+
+  const tooManyCards = {
+    content: {
+      ...extended.content,
+      about: {
+        ...extended.content.about,
+        processCards: [
+          { title: 'Uno', body: 'Texto' },
+          { title: 'Dos', body: 'Texto' },
+        ],
+      },
+    },
+  };
+  assert.equal(siteContentUpdateInputSchema.safeParse(tooManyCards).success, false);
+
+  const emptyCardTitle = {
+    content: {
+      ...extended.content,
+      about: {
+        ...extended.content.about,
+        processCards: [
+          { title: '  ', body: 'Texto' },
+          { title: 'Dos', body: 'Texto' },
+          { title: 'Tres', body: 'Texto' },
+        ],
+      },
+    },
+  };
+  assert.equal(siteContentUpdateInputSchema.safeParse(emptyCardTitle).success, false);
+
+  const legacySnapshot = await createSnapshot(payload, BASE_TIME);
+  assert.equal(await verifySnapshotRevision(legacySnapshot), true);
+  const legacyRaw = JSON.parse(JSON.stringify(legacySnapshot)) as Record<string, unknown>;
+  delete ((legacyRaw.content as Record<string, unknown>).hero as Record<string, unknown>).kicker;
+  assert.equal(await verifySnapshotRevision(legacyRaw as unknown as SiteSnapshot), true);
+  const extendedSnapshot = await createSnapshot(
+    { ...payload, content: extended.content },
+    BASE_TIME,
+  );
+  assert.equal(await verifySnapshotRevision(extendedSnapshot), true);
+});
+
 test('commission anti-abuse helpers, Turnstile and Resend payloads are safe', async () => {
   assert.equal(rateLimitWindowStart(1_000_000, 600_000), 600_000);
   assert.equal(isRateLimited(COMMISSION_RATE_LIMIT_MAX), false);

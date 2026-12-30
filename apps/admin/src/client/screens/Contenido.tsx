@@ -6,10 +6,22 @@ import { type ProcessedImage, processImageFile } from '../image-pipeline.ts';
 import type { ContentImage, ContentResponse, MeResponse, SiteContent } from '../types.ts';
 
 interface ContentFormState {
+  heroKicker: string;
   heroTitle: string;
   heroSubtitle: string;
+  heroCaption: string;
+  aboutEyebrow: string;
   aboutTitle: string;
+  aboutLead: string;
   aboutBody: string;
+  aboutProcessEyebrow: string;
+  aboutProcessTitle: string;
+  aboutCard1Title: string;
+  aboutCard1Body: string;
+  aboutCard2Title: string;
+  aboutCard2Body: string;
+  aboutCard3Title: string;
+  aboutCard3Body: string;
   commissionIntro: string;
   commissionProcess: string;
   announcement: string;
@@ -26,11 +38,45 @@ interface PendingImage {
   altText: string;
 }
 
+const LEGACY_HERO_KICKER = 'Hecho a mano en Madrid';
+const LEGACY_HERO_CAPTION = '✦ Colección hecha a mano · Piezas únicas ✦';
+const LEGACY_ABOUT_EYEBROW = 'El taller';
+const LEGACY_ABOUT_LEAD =
+  'Piezas pequeñas, únicas y hechas con calma en Madrid. Así nace cada creación de Atelier Otaku.';
+const LEGACY_PROCESS_EYEBROW = 'Cómo trabajo';
+const LEGACY_PROCESS_TITLE = 'Hecho a mano, pieza a pieza';
+const LEGACY_PROCESS_CARDS = [
+  {
+    title: 'Diseño y montaje',
+    body: 'Cada pieza se piensa, se monta y se revisa a mano. No hay producción en serie: las pequeñas variaciones son parte del encanto de lo artesanal.',
+  },
+  {
+    title: 'Materiales',
+    body: 'Trabajo con resina, cuentas de vidrio, acero inoxidable y latón ligero. En cada ficha indico los materiales concretos de esa pieza.',
+  },
+  {
+    title: 'Cuidados',
+    body: 'Evita el agua, los perfumes y los golpes fuertes. Guarda tus piezas en un lugar seco y limpia las partes metálicas con un paño suave.',
+  },
+];
+
 const EMPTY_FORM: ContentFormState = {
+  heroKicker: '',
   heroTitle: '',
   heroSubtitle: '',
+  heroCaption: '',
+  aboutEyebrow: '',
   aboutTitle: '',
+  aboutLead: '',
   aboutBody: '',
+  aboutProcessEyebrow: '',
+  aboutProcessTitle: '',
+  aboutCard1Title: '',
+  aboutCard1Body: '',
+  aboutCard2Title: '',
+  aboutCard2Body: '',
+  aboutCard3Title: '',
+  aboutCard3Body: '',
   commissionIntro: '',
   commissionProcess: '',
   announcement: '',
@@ -44,11 +90,27 @@ const EMPTY_FORM: ContentFormState = {
 
 function formFromResponse(response: ContentResponse): ContentFormState {
   const { content } = response;
+  const hero = content.hero;
+  const about = content.about;
+  const cards = about?.processCards ?? LEGACY_PROCESS_CARDS;
+  const card = (index: number) => cards[index] ?? { title: '', body: '' };
   return {
-    heroTitle: content.hero?.title ?? '',
-    heroSubtitle: content.hero?.subtitle ?? '',
-    aboutTitle: content.about?.title ?? '',
-    aboutBody: content.about?.body ?? '',
+    heroKicker: hero ? (hero.kicker ?? LEGACY_HERO_KICKER) : '',
+    heroTitle: hero?.title ?? '',
+    heroSubtitle: hero?.subtitle ?? '',
+    heroCaption: hero ? (hero.caption ?? LEGACY_HERO_CAPTION) : '',
+    aboutEyebrow: about ? (about.eyebrow ?? LEGACY_ABOUT_EYEBROW) : '',
+    aboutTitle: about?.title ?? '',
+    aboutLead: about ? (about.lead ?? LEGACY_ABOUT_LEAD) : '',
+    aboutBody: about?.body ?? '',
+    aboutProcessEyebrow: about ? (about.processEyebrow ?? LEGACY_PROCESS_EYEBROW) : '',
+    aboutProcessTitle: about ? (about.processTitle ?? LEGACY_PROCESS_TITLE) : '',
+    aboutCard1Title: card(0).title,
+    aboutCard1Body: card(0).body,
+    aboutCard2Title: card(1).title,
+    aboutCard2Body: card(1).body,
+    aboutCard3Title: card(2).title,
+    aboutCard3Body: card(2).body,
     commissionIntro: content.commission?.intro ?? '',
     commissionProcess: content.commission?.process ?? '',
     announcement: content.announcement ?? '',
@@ -62,10 +124,22 @@ function formFromResponse(response: ContentResponse): ContentFormState {
 }
 
 const FIELD_ERROR_PATH: Record<keyof ContentFormState, string> = {
+  heroKicker: 'hero.kicker',
   heroTitle: 'hero.title',
   heroSubtitle: 'hero.subtitle',
+  heroCaption: 'hero.caption',
+  aboutEyebrow: 'about.eyebrow',
   aboutTitle: 'about.title',
+  aboutLead: 'about.lead',
   aboutBody: 'about.body',
+  aboutProcessEyebrow: 'about.processEyebrow',
+  aboutProcessTitle: 'about.processTitle',
+  aboutCard1Title: 'about.processCards.0.title',
+  aboutCard1Body: 'about.processCards.0.body',
+  aboutCard2Title: 'about.processCards.1.title',
+  aboutCard2Body: 'about.processCards.1.body',
+  aboutCard3Title: 'about.processCards.2.title',
+  aboutCard3Body: 'about.processCards.2.body',
   commissionIntro: 'commission.intro',
   commissionProcess: 'commission.process',
   announcement: 'announcement',
@@ -471,13 +545,24 @@ export function Contenido({ me }: { me: MeResponse }) {
 
     const candidate: SiteContent = {
       hero: {
+        kicker: form.heroKicker.trim(),
         title: form.heroTitle.trim(),
         subtitle: form.heroSubtitle.trim(),
+        caption: form.heroCaption.trim(),
         imageId: heroPending ? null : heroImageId,
       },
       about: {
+        eyebrow: form.aboutEyebrow.trim(),
         title: form.aboutTitle.trim(),
+        lead: form.aboutLead.trim(),
         body: form.aboutBody.trim(),
+        processEyebrow: form.aboutProcessEyebrow.trim(),
+        processTitle: form.aboutProcessTitle.trim(),
+        processCards: [
+          { title: form.aboutCard1Title.trim(), body: form.aboutCard1Body.trim() },
+          { title: form.aboutCard2Title.trim(), body: form.aboutCard2Body.trim() },
+          { title: form.aboutCard3Title.trim(), body: form.aboutCard3Body.trim() },
+        ],
         imageId: aboutPending ? null : aboutImageId,
       },
       commission: {
@@ -690,6 +775,17 @@ export function Contenido({ me }: { me: MeResponse }) {
             <h2 id="content-hero-heading">Portada (hero)</h2>
             <div className="form-grid">
               <TextField
+                id="hero-kicker"
+                label="Antetítulo"
+                value={form.heroKicker}
+                onChange={(value) => updateField('heroKicker', value)}
+                error={fieldErrors['hero.kicker']}
+                maxLength={80}
+                required={false}
+                full
+                hint="Texto pequeño sobre el título; déjalo vacío para ocultarlo."
+              />
+              <TextField
                 id="hero-title"
                 label="Título"
                 value={form.heroTitle}
@@ -708,6 +804,17 @@ export function Contenido({ me }: { me: MeResponse }) {
                 multiline
                 rows={3}
                 full
+              />
+              <TextField
+                id="hero-caption"
+                label="Frase bajo la imagen"
+                value={form.heroCaption}
+                onChange={(value) => updateField('heroCaption', value)}
+                error={fieldErrors['hero.caption']}
+                maxLength={140}
+                required={false}
+                full
+                hint="Aparece bajo la imagen principal; déjala vacía para ocultarla."
               />
               <div className="field field-full">
                 <ImageSlot
@@ -735,6 +842,17 @@ export function Contenido({ me }: { me: MeResponse }) {
             <h2 id="content-about-heading">Sobre mí</h2>
             <div className="form-grid">
               <TextField
+                id="about-eyebrow"
+                label="Antetítulo"
+                value={form.aboutEyebrow}
+                onChange={(value) => updateField('aboutEyebrow', value)}
+                error={fieldErrors['about.eyebrow']}
+                maxLength={60}
+                required={false}
+                full
+                hint="Texto pequeño sobre el título; déjalo vacío para ocultarlo."
+              />
+              <TextField
                 id="about-title"
                 label="Título"
                 value={form.aboutTitle}
@@ -742,6 +860,19 @@ export function Contenido({ me }: { me: MeResponse }) {
                 error={fieldErrors['about.title']}
                 maxLength={140}
                 full
+              />
+              <TextField
+                id="about-lead"
+                label="Entradilla"
+                value={form.aboutLead}
+                onChange={(value) => updateField('aboutLead', value)}
+                error={fieldErrors['about.lead']}
+                maxLength={280}
+                multiline
+                rows={2}
+                required={false}
+                full
+                hint="Frase destacada bajo el título; déjala vacía para ocultarla."
               />
               <TextField
                 id="about-body"
@@ -754,6 +885,83 @@ export function Contenido({ me }: { me: MeResponse }) {
                 rows={8}
                 full
                 hint="Texto plano; los saltos de línea se conservan."
+              />
+              <h3 className="form-subheading field-full">Proceso</h3>
+              <TextField
+                id="about-process-eyebrow"
+                label="Antetítulo de la sección"
+                value={form.aboutProcessEyebrow}
+                onChange={(value) => updateField('aboutProcessEyebrow', value)}
+                error={fieldErrors['about.processEyebrow']}
+                maxLength={60}
+                required={false}
+                full
+                hint="Déjalo vacío para ocultarlo."
+              />
+              <TextField
+                id="about-process-title"
+                label="Título de la sección"
+                value={form.aboutProcessTitle}
+                onChange={(value) => updateField('aboutProcessTitle', value)}
+                error={fieldErrors['about.processTitle']}
+                maxLength={140}
+                required={false}
+                full
+                hint="Déjalo vacío para ocultarlo."
+              />
+              <TextField
+                id="about-card-1-title"
+                label="Tarjeta 1 — título"
+                value={form.aboutCard1Title}
+                onChange={(value) => updateField('aboutCard1Title', value)}
+                error={fieldErrors['about.processCards.0.title']}
+                maxLength={100}
+              />
+              <TextField
+                id="about-card-1-body"
+                label="Tarjeta 1 — texto"
+                value={form.aboutCard1Body}
+                onChange={(value) => updateField('aboutCard1Body', value)}
+                error={fieldErrors['about.processCards.0.body']}
+                maxLength={1000}
+                multiline
+                rows={4}
+              />
+              <TextField
+                id="about-card-2-title"
+                label="Tarjeta 2 — título"
+                value={form.aboutCard2Title}
+                onChange={(value) => updateField('aboutCard2Title', value)}
+                error={fieldErrors['about.processCards.1.title']}
+                maxLength={100}
+              />
+              <TextField
+                id="about-card-2-body"
+                label="Tarjeta 2 — texto"
+                value={form.aboutCard2Body}
+                onChange={(value) => updateField('aboutCard2Body', value)}
+                error={fieldErrors['about.processCards.1.body']}
+                maxLength={1000}
+                multiline
+                rows={4}
+              />
+              <TextField
+                id="about-card-3-title"
+                label="Tarjeta 3 — título"
+                value={form.aboutCard3Title}
+                onChange={(value) => updateField('aboutCard3Title', value)}
+                error={fieldErrors['about.processCards.2.title']}
+                maxLength={100}
+              />
+              <TextField
+                id="about-card-3-body"
+                label="Tarjeta 3 — texto"
+                value={form.aboutCard3Body}
+                onChange={(value) => updateField('aboutCard3Body', value)}
+                error={fieldErrors['about.processCards.2.body']}
+                maxLength={1000}
+                multiline
+                rows={4}
               />
               <div className="field field-full">
                 <ImageSlot

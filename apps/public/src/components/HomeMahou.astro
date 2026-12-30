@@ -17,6 +17,8 @@ const hero = selectHeroVisual(snapshot);
 const counts = categoryCounts(snapshot);
 const categories = [...snapshot.categories].sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
 const { content } = snapshot;
+const heroKicker = content.hero.kicker ?? 'Hecho a mano en Madrid';
+const heroCaption = content.hero.caption ?? '✦ Colección hecha a mano · Piezas únicas ✦';
 const socials = content.socialLinks;
 const aboutImage = content.about.imageId
   ? snapshot.contentImages.find((image) => image.id === content.about.imageId)
@@ -49,7 +51,9 @@ const socialsRow = [
 
     <div class="container mahou-hero-grid">
       <div class="mahou-copy">
-        <p class="mahou-kicker"><Icon name="sparkle" class="kicker-icon" /> Hecho a mano en Madrid</p>
+        {heroKicker ? (
+          <p class="mahou-kicker"><Icon name="sparkle" class="kicker-icon" /> {heroKicker}</p>
+        ) : null}
         <h1>{content.hero.title}</h1>
         <p class="mahou-sub">{content.hero.subtitle}</p>
         <div class="cta-row">
@@ -82,7 +86,7 @@ const socialsRow = [
                 decoding="async"
               />
             </div>
-            <figcaption>✦ Colección hecha a mano · Piezas únicas ✦</figcaption>
+            {heroCaption ? <figcaption>{heroCaption}</figcaption> : null}
           </figure>
         ) : null
       }

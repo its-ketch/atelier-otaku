@@ -672,6 +672,12 @@ code {
   grid-column: 1 / -1;
 }
 
+.form-subheading {
+  font-size: 1rem;
+  color: var(--navy);
+  margin-top: 6px;
+}
+
 .field-checkbox {
   gap: 6px;
 }

@@ -8,19 +8,34 @@ import {
 import { z } from './zod.ts';
 
 const text = (min: number, max: number) => z.string().trim().min(min).max(max);
+const optionalText = (max: number) => z.string().trim().max(max).optional();
+
+const aboutProcessCardSchema = z
+  .object({
+    title: text(1, 100),
+    body: text(1, 1000),
+  })
+  .strict();
 
 export const heroContentSchema = z
   .object({
+    kicker: optionalText(80),
     title: text(1, 140),
     subtitle: text(1, 280),
+    caption: optionalText(140),
     imageId: z.uuid().nullable(),
   })
   .strict();
 
 export const aboutContentSchema = z
   .object({
+    eyebrow: optionalText(60),
     title: text(1, 140),
+    lead: optionalText(280),
     body: text(1, 4000),
+    processEyebrow: optionalText(60),
+    processTitle: optionalText(140),
+    processCards: z.array(aboutProcessCardSchema).length(3).optional(),
     imageId: z.uuid().nullable(),
   })
   .strict();

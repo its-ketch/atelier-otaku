@@ -223,7 +223,7 @@ Additional route behaviour:
 
 #### Inicio
 
-- Hero: brand proposition, short supporting line, primary CTA “Ver la colección”, secondary “Encargos”. Featured visual uses the uploaded `hero` content image when set, otherwise the first available featured piece’s cover (preferring original photos), falling back to the newest available piece’s cover.
+- Hero: editable optional kicker (“Hecho a mano en Madrid”), brand proposition title, supporting subtitle and optional caption under the visual (“✦ Colección hecha a mano · Piezas únicas ✦”), primary CTA “Ver la colección”, secondary “Encargos”. Featured visual uses the uploaded `hero` content image when set, otherwise the first available featured piece’s cover (preferring original photos), falling back to the newest available piece’s cover.
 - “Destacados”: 3–6 pieces flagged as featured, available pieces first and sold pieces excluded. If fewer than 3 available pieces are flagged, fill remaining slots with the newest available pieces; if fewer than 3 published pieces exist, show what exists.
 - Optional announcement line (site-wide bar) appears above the hero when configured in Contenido.
 - Category cards/links: Pendientes, Llaveros, Otros.
@@ -260,10 +260,10 @@ Additional route behaviour:
 
 #### Sobre mí
 
-- Short hero with title and optional portrait/workshop image uploaded in Contenido (`about_portrait` content image, same pipeline as product images, with alt text).
-- Bio, process, materials, care and “hecho a mano en Madrid” style copy.
+- Short hero with editable optional eyebrow (“El taller”), title, optional lead line, optional portrait/workshop image uploaded in Contenido (`about_portrait` content image, same pipeline as product images, with alt text).
+- Bio, process, materials, care and “hecho a mano en Madrid” style copy. The process section (optional eyebrow “Cómo trabajo”, optional section title “Hecho a mano, pieza a pieza” and three cards with editable title and body each) is editable in Contenido as plain text.
 - CTA to Colección and Encargos.
-- Content comes from `site_content`, editable in admin (plain text with line breaks; no raw HTML). Content image references are stored as `content_images` IDs; image metadata and URLs are included in the snapshot.
+- Content comes from `site_content`, editable in admin (plain text with line breaks; no raw HTML). Optional decorative fields (hero kicker/caption, about eyebrow/lead, process eyebrow/title) render only when non-empty; legacy stored content without those keys falls back to the previous default copy. Content image references are stored as `content_images` IDs; image metadata and URLs are included in the snapshot.
 
 #### Encargos
 
@@ -414,7 +414,7 @@ Selection outcome:
 
 ### 8.4 Content and settings
 
-- Editable via admin as plain text (line breaks preserved, no raw HTML): home hero title/subtitle, about text, commission intro and process text, contact/social links (including the Instagram DM CTA URL), optional announcement line.
+- Editable via admin as plain text (line breaks preserved, no raw HTML): home hero kicker/title/subtitle/caption, about eyebrow/title/lead/body, about process section eyebrow/title and three process cards (title and body), commission intro and process text, contact/social links (including the Instagram DM CTA URL), optional announcement line. The optional kicker/caption/eyebrow/lead/process heading fields hide when saved empty; stored legacy content without those keys keeps the previous default copy.
 - The optional announcement line renders as a plain site-wide bar under the header on public pages and is hidden when empty.
 - Content images are uploaded in Contenido through the same image pipeline as product images (JPEG/PNG/WebP, variants, alt text) and stored in `content_images`. Current slots: `hero` and `about` (`about_portrait`; Sobre mí, optional). `site_content` stores image IDs; replacing/removing an image is a normal unpublished content change. Content images require non-empty alt text; referenced images cannot be deleted until the reference is removed and saved.
 - Alt text is required for informative content images; an empty alt is allowed only for purely decorative images (not used by current slots).
@@ -1447,7 +1447,7 @@ _Last updated: 2026-12-26. This section records what exists in the repository to
 - Zod schemas and types for products, images, categories, site content, commissions, snapshot payloads, `current.json` and `build.json`.
 - Deterministic snapshot builder, canonical JSON, SHA-256 revision, revision verification, price/date formatting, slug generation/uniqueness, URL host allowlists, image variant-width rules, magic-byte detection, catalog sorting/featured/related helpers, contact normalisation, honeypot/timing and HMAC rate-limit key helpers.
 - Zod runs `jitless` so strict CSP does not report `eval`/`Function` probes or require JIT.
-- 48 unit tests pass (`node --test`): shared business rules, product/content input and publish-readiness, image header/variant rules, category schemas, upload form validation, commission anti-abuse/Turnstile/Resend helpers, publish confirmation state, maintenance backup/retention, dev-auth/fail-closed guards and local Wallapop seed parser/mapping/sharp tests.
+- 49 unit tests pass (`node --test`): shared business rules, product/content input and publish-readiness, image header/variant rules, category schemas, upload form validation, commission anti-abuse/Turnstile/Resend helpers, publish confirmation state, maintenance backup/retention, dev-auth/fail-closed guards and local Wallapop seed parser/mapping/sharp tests.
 
 **Public site (`apps/public`)**
 
@@ -1474,14 +1474,14 @@ _Last updated: 2026-12-26. This section records what exists in the repository to
 - Local publish validates published products/content, writes immutable `snapshots/<revision>.json` and no-store `current.json` to local R2, records `publish_events` and `audit_log`; no deploy hook locally. Production deploy hook + `build.json` confirmation path is implemented in code (`publish-state.ts`, 5-minute deadline, manifest mismatch/fetch failures never live, retry button/polling) and unit-tested; not yet wired/tested against Cloudflare.
 - Scheduled maintenance (`maintenance.ts`, `wrangler.jsonc` cron `0 3 * * *`): daily full operational D1 JSON backup to private R2 with 30-day retention, snapshot retention (latest 20 + current pointer), manual authenticated trigger, counts-only logs/audit. Automatic orphan-image sweeping and >12-month commission reporting are intentionally deferred post-launch.
 - Dev-only endpoints: `/dev/snapshot`, `/dev/media/*`, `/dev/outbox` (reads local private R2 `dev-outbox/`). Local admin config includes local notification from/to placeholders.
-- UI screens: Resumen (counts, publish state/confirmation window, build.json revision/errors, retry/polling), Productos (filter/search list and full create/edit form with status/availability, draft-only delete, archive, published-slug warning), Solicitudes (inbox, detail, mark replied/archived/new, delete with confirmation, private reference display, notification retry; local dev outbox panel), Contenido (editable hero/about/commission/announcement/social links with hero/about image upload/replace/remove via the shared browser pipeline, required alt text, stale-preview cleanup and unpublished save state), Ajustes (category add/rename/reorder/delete guard with product counts, read-only identity/environment, publish status, JSON catalog export download).
+- UI screens: Resumen (counts, publish state/confirmation window, build.json revision/errors, retry/polling), Productos (filter/search list and full create/edit form with status/availability, draft-only delete, archive, published-slug warning), Solicitudes (inbox, detail, mark replied/archived/new, delete with confirmation, private reference display, notification retry; local dev outbox panel), Contenido (editable hero kicker/title/subtitle/caption, about eyebrow/title/lead/body/process section and cards, commission, announcement and social links, with hero/about image upload/replace/remove via the shared browser pipeline, required alt text, stale-preview cleanup and unpublished save state), Ajustes (category add/rename/reorder/delete guard with product counts, read-only identity/environment, publish status, JSON catalog export download).
 - Product photo pipeline: browser Canvas/OffscreenCanvas processing validates JPEG/PNG/WebP (rejects HEIC/HEIF, SVG, corrupt or oversized files), applies EXIF orientation, strips metadata, creates deduplicated 480/960/1600-width variants without upscaling, encodes WebP first with JPEG fallback, shows per-photo progress and retry, supports alt text, reorder and cover selection. The canvas format probe acquires a 2D context and canvas/decoder paths fall back to `HTMLCanvasElement`/`HTMLImageElement` for Chromium and partial-support browsers. The Worker requires multipart uploads with a bounded body size, validates magic bytes, exact variant-width rules, format, per-variant 5 MB and per-product 8-image limits, writes variants to public R2 and stores metadata in `product_images`; it also verifies decoded image-header dimensions against the declared variant width/aspect ratio and re-checks the image count before insert.
 - Not implemented/deferred: production Cloudflare provisioning/secrets/custom domain/Workers Builds hook/manifest URL wiring, automatic orphan image sweeping, automated >12-month commission retention report, and the final Phase 3 original-photo import (`sharp` local Wallapop seed is implemented).
 - Migration `0002_rate_limits.sql` adds `commission_rate_limits`; local `pnpm db:migrate:local` applies it. Generated `apps/public/worker-configuration.d.ts` provides public Worker runtime types; public `tsconfig.worker.json` checks Worker/tests separately from `astro check`.
 
 **Verification completed**
 
-- `pnpm verify` passes: strict typecheck + `astro check` + public Worker `tsc`, Biome, 48 Node tests (shared/admin/public/scripts), fixture snapshot validation and both builds (public `dist/build.json` emitted).
+- `pnpm verify` passes: strict typecheck + `astro check` + public Worker `tsc`, Biome, 49 Node tests (shared/admin/public/scripts), fixture snapshot validation and both builds (public `dist/build.json` emitted).
 - Local API smoke tests passed for product create/update, publish validation, image upload magic-byte rejection, alt update, image reorder/delete, draft delete, published-slug/status rules and archived read-only behavior (test data removed from local D1 afterwards).
 - Browser QA passed 26/26 checks (mobile/desktop layout, filters without JS, sold/reserved/available CTA rules, JSON-LD, lightbox, share enhancement, form error preservation, admin routes); real headless Chrome verified the fixed image pipeline against the server upload validator.
 - Local smoke verified content save/content image upload+delete (including required alt), category create/rename/delete guard/in-use conflict, catalog export download headers/exclusion, public commission Worker storage + private reference + dev outbox + retry + delete, public API dev proxy, and manual maintenance backup/retention trigger.
