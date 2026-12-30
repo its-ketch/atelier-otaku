@@ -345,9 +345,9 @@
       "id": "e1000001-0000-4000-8000-000000000001",
       "altText": "Llavero artesanal con dije de corazón turquesa sobre un soporte transparente",
       "format": "webp",
-      "variantWidths": [128],
-      "width": 128,
-      "height": 171,
+      "variantWidths": [480, 640],
+      "width": 640,
+      "height": 853,
       "createdAt": "2026-12-01T10:00:00.000Z"
     },
     {

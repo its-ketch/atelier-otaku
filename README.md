@@ -109,7 +109,7 @@ Names only are listed in `.env.example`; never commit real values.
 
 - Self-hosted WOFF2 fonts in `apps/public/public/fonts/` with their SIL Open Font License files: Fraunces, Outfit, Bangers and Baloo 2. No runtime font/CDN requests.
 - Inline SVG icons and the provided logo at `apps/public/public/brand/logo.jpg` and `apps/admin/public/brand/logo.jpg`, with generated `favicon.png` in both apps. A higher-resolution or vector logo is still preferred for launch.
-- The fixture hero uses a temporary 128×171 px product photo (`images/hero.webp`, fixture content image `e1000001-…/128.webp`) pending the original high-resolution photo; variants are never upscaled.
+- The fixture hero uses a 640×853 px product photo (`images/hero.webp`, fixture content image `e1000001-…/640.webp`, 480/640 WebP variants); a higher-resolution original is still preferred; variants are never upscaled.
 - Legal pages are drafts with bracketed placeholders pending owner details and legal review.
 
 ## Dependency and supply-chain policy

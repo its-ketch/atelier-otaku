@@ -49,7 +49,7 @@ Wallapop observations (18 December 2026):
 
 - Brand colors: primary `#00007e` (deep navy), accent `#fbde22` (bright yellow).
 - Logo image exists on Linktree (transparent PNG); the owner supplied a 150 px JPG logo in Phase 0, and a higher-quality/vector version is still requested for launch.
-- Product photos exist on Wallapop; original phone photos will be requested for featured pieces. A temporary low-resolution hero photo (128×171 px, fixture content image `e1000001-…/128.webp`) is in place until higher-resolution product photos are provided.
+- Product photos exist on Wallapop; original phone photos will be requested for featured pieces. A temporary 640×853 px hero photo (fixture content image `e1000001-…/640.webp`, 480/640 WebP variants) is in place until higher-resolution originals are provided.
 - No final copy, legal details or notification email addresses have been supplied yet.
 
 ---
@@ -1364,7 +1364,7 @@ Needed before or during implementation:
 
 1. **Domain:** owner to purchase `atelierotaku.es` (verify price/availability; `.es` availability checked via RDAP, not reserved). Configure auto-renew and registrar lock.
 2. **Brand assets:** logo SVG or high-resolution transparent PNG (a 150 px JPG logo is already in place in both apps, with generated favicons); favicon/social-share source assets; confirm exact spelling/casing of “Atelier Otaku”; optional brand font preferences.
-3. **Photography:** original photos (at least 1600 px on the long edge preferred) for 5–8 featured pieces; optional Sobre mí portrait/workshop image; confirm which pieces are featured. A temporary 128×171 px hero photo is in place; the original is still needed.
+3. **Photography:** original photos (at least 1600 px on the long edge preferred) for 5–8 featured pieces; optional Sobre mí portrait/workshop image; confirm which pieces are featured. A 640×853 px hero photo is in place; a higher-resolution original is still preferred.
 4. **Content/copy:** Spanish bio, process text, materials/care wording, commission explanation, FAQ-like details to include in Encargos, optional announcement line; approval of seed titles/descriptions/prices from Wallapop.
 5. **Emails:**
    - Access allowlist emails for owner and developer.
@@ -1459,7 +1459,7 @@ _Last updated: 2026-12-26. This section records what exists in the repository to
 - Admin continues to use its own separate styling; Mahou accents are not yet applied there.
 - Self-hosted WOFF2 fonts with OFL licences (Fraunces, Outfit, Bangers, Baloo 2); inline SVG icons.
 - Logo wired into public and admin headers and used as generated PNG favicon (`apps/public/public/brand/logo.jpg`, `apps/admin/public/brand/logo.jpg`, `favicon.png`). Source is a 150 px JPG; higher-resolution/vector still needed.
-- Hero fixture uses the temporarily supplied 128×171 px product photo (`images/hero.webp`, fixture content image `e1000001-…/128.webp`); fixture media helper now supports WebP and JPEG extensions by format.
+- Hero fixture uses the supplied 640×853 px product photo (`images/hero.webp`, fixture content image `e1000001-…/640.webp`, 480/640 WebP variants); fixture media helper now supports WebP and JPEG extensions by format.
 - `/encargos/` includes the full form UI, accessible errors, consent link, Instagram fallback, client-side validation, image re-encode/compression, optional Turnstile widget via `PUBLIC_TURNSTILE_SITE_KEY`, and success/error states. The public Worker now serves `POST /api/commissions` locally (see Admin/Public Worker bullets); local dev submissons return generic success, store D1 rows/private references and write the notification to the local outbox.
 - Public commission Worker (`apps/public/src/worker/index.ts`, Hono): production `wrangler.jsonc` (static assets from `dist` with `run_worker_first: ["/api/*"]`, `not_found_handling: "404-page"`, D1/R2 bindings), local `wrangler.dev.jsonc` on `127.0.0.1:8788`, Astro dev proxy `/api` → 8788, and `scripts/dev.mjs` (Node built-ins). Bounded multipart parsing, field allow-list, honeypot fake success, timing check, shared Zod/contact normalisation, Turnstile test-mode/dev-only guard (production refuses test secrets/missing tokens), HMAC D1 rate limiting (`commission_rate_limits`, 10-min/5 limit, 24-hour purge), reference-image header validation/storage in private R2, D1 insert, Resend via `fetch` with `reply_to` only for email contacts, generic success even when email fails, and local `dev-outbox/<id>.json` writes in development.
 - Public build emits `dist/build.json` through a static `/build.json` endpoint using the same loaded/validated snapshot; revision/snapshotKey/publishedAt match `current.json`, `builtAt`/`buildCommit` included, local fixture builds use `snapshotKey: "fixture"`/`buildCommit: "local"`. Public `_headers` sets `/build.json` `Cache-Control: no-store`.
@@ -1522,7 +1522,7 @@ _Status note: items 1 and 3 are done (2026-12-28); manual QA (item 2) is the nex
 
 - `@cloudflare/vite-plugin` is pinned to `1.72.3` (2.x changed to `cloudflare.config.ts`) and `typescript` to `6.0.3` for `@astrojs/check` compatibility; see §10.10.
 - Fixture fallback snapshot is used for local builds unless `SNAPSHOT_POINTER_URL`/`PUBLIC_SNAPSHOT_URL` is set; local `dist/build.json` then uses `snapshotKey: "fixture"`/`buildCommit: "local"`. Production builds must set the pointer/snapshot source.
-- Logo is a 150 px JPG and the hero is a 128 px WebP placeholder; hero is visibly soft at full size.
+- Logo is a 150 px JPG and the hero source is a 640 px WebP photo; higher-resolution originals are still preferred before launch.
 - Legal pages are drafts with placeholders; catalog data and copy are fixtures only.
 - Public Worker/API/config exists and runs locally; production Cloudflare deployment, custom domains, Access/Turnstile/Resend secrets, Workers Builds deploy hook and `PUBLIC_BUILD_MANIFEST_URL` wiring are still pending. Local `wrangler.dev.jsonc` contains only documented test/local placeholder values.
 - Development runner requires a single `pnpm dev` session with ports `4321/8787/8788` free; the port preflight for `4321`/`8788`, process-tree cleanup and `--inspector-port 0` are implemented (item 1 in §20.2), and `8787` uses Vite `strictPort`. The dev proxy trailing-slash rewrite is also implemented.
