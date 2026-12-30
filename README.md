@@ -12,7 +12,7 @@ Implemented locally (Phases 0–2 local scope; production Cloudflare provisionin
 - Public commission Worker (`apps/public`): Hono `POST /api/commissions` with bounded multipart parsing, honeypot, timing, Zod/contact validation, Turnstile verification (test mode only in development; production rejects test keys), D1 HMAC IP rate limiting, private R2 reference images, D1 storage, Resend notifications via `fetch`, generic success, and local `dev-outbox/` storage instead of real email.
 - Admin React SPA + Hono Worker: local D1/R2 bindings, migrations (`0001_init.sql`, `0002_rate_limits.sql`), fixture seed + media upload, localhost-only dev identity with fail-closed production auth guard, protected API, product/content CRUD, content-image uploads with required alt text, category management, JSON catalog/content export, commission inbox + notification retry + delete, revisioned publish to local R2, publish confirmation state from `build.json`, manual maintenance run and daily Cron backup/snapshot retention.
 - Wallapop link assist in the admin product editor (D35): explicit “Rellenar desde Wallapop” for validated `https://es.wallapop.com/item/<slug>` URLs, authenticated bounded preview (`POST /api/wallapop/preview`), fill-empty fields with confirmed overwrite, and authenticated allowlisted CDN image proxy (`GET /api/wallapop/image`) feeding the existing browser image pipeline; never auto-publishes or syncs in the background.
-- Optional temporary `workers.dev` demo preview tooling (`scripts/preview.mjs`, `preview.config.example.json`, `apps/public/wrangler.preview.jsonc`): isolated preview D1/R2, Access-protected admin preview, same-origin preview `/media/*` route, `PUBLIC_DEMO_MODE` to hide the commission form, local→preview sync of current D1 catalog/content and referenced public media only, noindex public preview; no domain or production secrets needed.
+- Optional temporary `workers.dev` demo preview tooling (`scripts/preview.mjs`, `preview.config.example.json`, `apps/public/wrangler.preview.jsonc`): isolated preview D1/R2, Access-protected admin preview, same-origin preview `/media/*` route, `PUBLIC_DEMO_MODE` to hide the commission form, local→preview sync of current D1 catalog/content and referenced public media only, noindex public preview; no domain or production secrets needed. Verified working on `yamatcg.workers.dev` (2026-12-30) with the real local catalog; **next step: teardown/cleanup** of the preview resources.
 - Local HTTP security headers files for both apps; the public Worker returns API no-store/nosniff headers.
 - Dev-runner startup port preflight (`4321`/`8788`) with fail-fast Spanish message and cross-platform process-tree cleanup.
 - Local real-catalog seed (`pnpm seed:wallapop`) from the owner's public Wallapop profile SSR/pagination into gitignored `.wrangler/state`, using dev-only `sharp@0.35.6` for WebP variants; committed synthetic fixtures/tests stay unchanged.
@@ -104,6 +104,28 @@ The script is a one-time explicit developer/owner action, not an automatic sync;
 
 Before production/domain setup, an isolated public+admin demo can run on Cloudflare `workers.dev`. It uses separate preview resources, copies the current local catalog/content/public media (never commissions, private R2, audit logs or backups), hides the commission form behind a demo notice on `/encargos/`, and serves preview media same-origin at `/media/...` with `noindex` on public responses.
 
+**Current status (2026-12-30):** verified working on `yamatcg.workers.dev` — public preview `https://atelier-public-web-preview.yamatcg.workers.dev/` and Access-protected admin preview `https://atelier-admin-preview.yamatcg.workers.dev/`, synced from the real local catalog. Preview resources are still live. **Next step before any other work: teardown/cleanup below.**
+
+### Next step: teardown / cleanup (do this before anything else)
+
+1. Cloudflare → **Workers & Pages** → delete `atelier-public-web-preview` and `atelier-admin-preview`.
+2. Cloudflare → **Zero Trust → Access controls → Applications** → delete the `atelier-admin-preview` Access application. Confirm no account-wide Access rule blocks the future public production Worker.
+3. Cloudflare → **D1** → delete `atelier-otaku-preview`.
+4. Cloudflare → **R2** → for each of `atelier-otaku-media-preview-public` and `atelier-otaku-media-preview-private`: **Danger Zone → Empty Bucket → Delete bucket**. Deleting the public bucket also removes its temporary Public Development `r2.dev` URL.
+5. Local cleanup (ignored files only; keep local dev state):
+
+   ```powershell
+   Remove-Item .wrangler\preview.json -ErrorAction SilentlyContinue
+   Remove-Item apps\admin\wrangler.preview.jsonc -ErrorAction SilentlyContinue
+   Remove-Item .wrangler\generated\preview-seed.sql -ErrorAction SilentlyContinue
+   Remove-Item apps\admin\dist\atelier_admin_preview -Recurse -ErrorAction SilentlyContinue
+   ```
+
+   Do **not** delete `.wrangler\state` or `.wrangler\wallapop` — those hold the local catalog/content.
+6. Verify: both preview `workers.dev` URLs no longer resolve/return 404, the preview Access application, D1 and R2 buckets are gone, `git status --short` is clean, and no preview files/secrets remain under `.wrangler/` or `apps/admin/`.
+
+### Preview setup (reference for future demos)
+
 Prerequisites (owner, in your Cloudflare account):
 
 1. `pnpm exec wrangler login` and confirm `pnpm exec wrangler whoami` shows the right account; enable the account `workers.dev` subdomain.
@@ -139,7 +161,7 @@ Prerequisites (owner, in your Cloudflare account):
    Public demo: `https://atelier-public-web-preview.<sub>.workers.dev/`.
 8. Updates: preview-admin edits → “Publicar cambios” → `pnpm preview:public:deploy`. Local-dev changes → stop dev → `pnpm preview:sync` (overwrites preview D1 with local) → admin publish → `pnpm preview:public:deploy`.
 
-Security/teardown: preview uses separate D1/R2, no production secrets/domain, no Turnstile/Resend, admin behind Access + JWT verification, public noindex/robots disallow and commission API not routed. After the demo delete both preview Workers, preview D1, both preview R2 buckets, the preview Access application, and remove `.wrangler/preview.json`.
+Security notes: preview uses separate D1/R2, no production secrets/domain, no Turnstile/Resend, admin behind Access + JWT verification, public noindex/robots disallow and commission API not routed. Use the teardown/cleanup checklist above after the demo; preview resources are disposable and must not be reused for production.
 
 ## Runtime configuration
 
