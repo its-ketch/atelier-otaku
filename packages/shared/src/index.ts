@@ -10,3 +10,4 @@ export * from './products.ts';
 export * from './slug.ts';
 export * from './snapshot.ts';
 export * from './urls.ts';
+export * from './wallapop.ts';

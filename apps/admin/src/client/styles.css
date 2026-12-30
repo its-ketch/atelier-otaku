@@ -1201,3 +1201,67 @@ details.list-card summary {
     scroll-behavior: auto !important;
   }
 }
+
+.wallapop-assist-actions {
+  margin-top: 8px;
+}
+
+.wallapop-preview-description {
+  margin: 10px 0;
+  padding: 10px;
+  max-height: 10rem;
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--neutral-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wallapop-photos {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.wallapop-photos h3 {
+  font-size: 0.98rem;
+  color: var(--navy);
+}
+
+.wallapop-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+
+.wallapop-photo-option {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--navy);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wallapop-photo-option.is-selected {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 2px rgb(0 0 126 / 12%);
+}
+
+.wallapop-photo-option input {
+  width: 20px;
+  height: 20px;
+}
+
+.wallapop-photo-option img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--neutral-bg);
+}

@@ -1,4 +1,9 @@
-import type { ProductCreateInput, ProductImageMeta, ProductUpdateInput } from '@atelier/shared';
+import type {
+  ProductCreateInput,
+  ProductImageMeta,
+  ProductUpdateInput,
+  WallapopPreview,
+} from '@atelier/shared';
 import type {
   AdminImage,
   AdminProduct,
@@ -149,6 +154,26 @@ function uploadProductImage(
   );
 }
 
+export function wallapopImageProxyUrl(url: string): string {
+  return `/api/wallapop/image?url=${encodeURIComponent(url)}`;
+}
+
+export function previewWallapop(url: string): Promise<{ preview: WallapopPreview }> {
+  return request<{ preview: WallapopPreview }>('/api/wallapop/preview', {
+    method: 'POST',
+    body: JSON.stringify({ url }),
+  });
+}
+
+export async function fetchWallapopImage(url: string): Promise<Blob> {
+  const response = await fetch(wallapopImageProxyUrl(url), { credentials: 'same-origin' });
+  if (!response.ok) {
+    const payload: unknown = await response.json().catch(() => null);
+    throw new ApiError(messageFromPayload(payload, response.status), response.status, payload);
+  }
+  return response.blob();
+}
+
 export async function downloadCatalogExport(): Promise<void> {
   const response = await fetch('/api/export', { credentials: 'same-origin' });
   if (!response.ok) {
@@ -241,6 +266,8 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify({ categoryIds }),
     }),
+  previewWallapop,
+  fetchWallapopImage,
   content: () => request<ContentResponse>('/api/content'),
   saveContent: (content: SiteContent) =>
     request<ContentResponse>('/api/content', {

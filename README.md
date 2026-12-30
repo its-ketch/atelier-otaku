@@ -11,13 +11,13 @@ Implemented locally (Phases 0–2 local scope; production Cloudflare provisionin
 - Public Astro static site: homepage, collection and static category/status filter routes, product pages with gallery/share/JSON-LD, Sobre mí, Encargos form, legal drafts, 404, sitemap, robots and static `build.json` manifest.
 - Public commission Worker (`apps/public`): Hono `POST /api/commissions` with bounded multipart parsing, honeypot, timing, Zod/contact validation, Turnstile verification (test mode only in development; production rejects test keys), D1 HMAC IP rate limiting, private R2 reference images, D1 storage, Resend notifications via `fetch`, generic success, and local `dev-outbox/` storage instead of real email.
 - Admin React SPA + Hono Worker: local D1/R2 bindings, migrations (`0001_init.sql`, `0002_rate_limits.sql`), fixture seed + media upload, localhost-only dev identity with fail-closed production auth guard, protected API, product/content CRUD, content-image uploads with required alt text, category management, JSON catalog/content export, commission inbox + notification retry + delete, revisioned publish to local R2, publish confirmation state from `build.json`, manual maintenance run and daily Cron backup/snapshot retention.
+- Wallapop link assist in the admin product editor (D35): explicit “Rellenar desde Wallapop” for validated `https://es.wallapop.com/item/<slug>` URLs, authenticated bounded preview (`POST /api/wallapop/preview`), fill-empty fields with confirmed overwrite, and authenticated allowlisted CDN image proxy (`GET /api/wallapop/image`) feeding the existing browser image pipeline; never auto-publishes or syncs in the background.
 - Local HTTP security headers files for both apps; the public Worker returns API no-store/nosniff headers.
 - Dev-runner startup port preflight (`4321`/`8788`) with fail-fast Spanish message and cross-platform process-tree cleanup.
 - Local real-catalog seed (`pnpm seed:wallapop`) from the owner's public Wallapop profile SSR/pagination into gitignored `.wrangler/state`, using dev-only `sharp@0.35.6` for WebP variants; committed synthetic fixtures/tests stay unchanged.
 
 Not implemented/deferred (later phases; see `docs/DESIGN.md` §20.2):
 
-- Wallapop link auto-fill assist in the admin product editor (D35, metadata + optional photos, pre-production; not automatic sync).
 - Production Cloudflare resources/custom domains, Access policy, real Turnstile/Resend secrets, Workers Builds deploy hook and production `PUBLIC_BUILD_MANIFEST_URL` wiring.
 - Automatic orphan-image sweeping in public R2 and automated >12-month commission retention report (trimmed v1 maintenance covers backups/snapshot retention; use admin deletion + periodic manual review until then).
 - Full 43-item Wallapop seed/import, real copy, logo/original photos, legal review and final visual refinements.

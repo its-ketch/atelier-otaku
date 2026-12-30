@@ -36,6 +36,8 @@ import {
   siteContentUpdateInputSchema,
   snapshotKeyForRevision,
   socialLinksSchema,
+  wallapopImageUrlSchema,
+  wallapopItemUrlSchema,
 } from '@atelier/shared';
 import { Hono } from 'hono';
 import {
@@ -107,6 +109,7 @@ import {
   upsertSiteContentRows,
 } from './repo.ts';
 import { type BuildSnapshotResult, buildPublishedSnapshotFromDb } from './snapshot-builder.ts';
+import { fetchWallapopImage, previewWallapopListing } from './wallapop-assist.ts';
 
 const app = new Hono<AppBindings>();
 
@@ -1070,6 +1073,55 @@ function jsonContainsImageId(value: unknown, imageId: string): boolean {
   }
   return false;
 }
+
+app.post('/api/wallapop/preview', async (c) => {
+  const body: unknown = await c.req.json().catch(() => null);
+  const rawUrl =
+    body !== null && typeof body === 'object' && 'url' in body
+      ? (body as { url?: unknown }).url
+      : null;
+  const parsed = wallapopItemUrlSchema.safeParse(rawUrl);
+  if (!parsed.success) {
+    return c.json(
+      { error: 'La URL de Wallapop no es válida. Pega un enlace https://es.wallapop.com/item/…' },
+      422,
+    );
+  }
+  try {
+    const preview = await previewWallapopListing(parsed.data);
+    return c.json({ preview });
+  } catch {
+    return c.json(
+      {
+        error:
+          'No se pudo leer el anuncio de Wallapop. Puede estar bloqueado o haber cambiado; puedes rellenar los datos a mano.',
+      },
+      502,
+    );
+  }
+});
+
+app.get('/api/wallapop/image', async (c) => {
+  const parsed = wallapopImageUrlSchema.safeParse(c.req.query('url'));
+  if (!parsed.success) {
+    return c.json({ error: 'Imagen de Wallapop no permitida' }, 400);
+  }
+  try {
+    const image = await fetchWallapopImage(parsed.data);
+    const extension = image.format === 'jpeg' ? 'jpg' : image.format;
+    return new Response(image.bytes, {
+      status: 200,
+      headers: {
+        'Content-Type': image.contentType,
+        'Content-Disposition': `inline; filename="wallapop.${extension}"`,
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  } catch {
+    return c.json({ error: 'No se pudo descargar la imagen de Wallapop' }, 502);
+  }
+});
 
 app.get('/api/categories', async (c) => {
   return c.json({ categories: await readCategoriesWithCounts(c.env) });

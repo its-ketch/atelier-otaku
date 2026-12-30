@@ -6,9 +6,11 @@ import {
   type ProductUpdateInput,
   productCreateInputSchema,
   slugify,
+  type WallapopPreview,
+  wallapopItemUrlSchema,
 } from '@atelier/shared';
 import { useEffect, useRef, useState } from 'react';
-import { ApiError, api, fieldIssuesFromError } from '../api.ts';
+import { ApiError, api, fieldIssuesFromError, wallapopImageProxyUrl } from '../api.ts';
 import {
   AVAILABILITY_LABELS,
   formatDate,
@@ -31,6 +33,13 @@ import type {
   MeResponse,
   ProductWarning,
 } from '../types.ts';
+import {
+  applyWallapopFill,
+  formatPriceCentsInput,
+  planWallapopFill,
+  WALLAPOP_FILL_LABELS,
+  type WallapopFillKey,
+} from '../wallapop-fill.ts';
 
 type FormStatus = 'draft' | 'published' | 'archived';
 type FormAvailability = 'available' | 'reserved' | 'sold';
@@ -97,10 +106,6 @@ const EMPTY_FORM: FormValues = {
   care: '',
 };
 
-function formatPriceInput(cents: number): string {
-  return (cents / 100).toFixed(2).replace('.', ',');
-}
-
 function parsePriceToCents(value: string): number | null {
   const normalized = value.trim().replace(',', '.');
   if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null;
@@ -115,7 +120,7 @@ function formFromProduct(product: AdminProduct): FormValues {
     title: product.title,
     slug: product.slug,
     description: product.description,
-    price: formatPriceInput(product.priceCents),
+    price: formatPriceCentsInput(product.priceCents),
     categoryId: product.categoryId,
     status: product.status as FormStatus,
     availability: product.availability as FormAvailability,
@@ -279,6 +284,13 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
   const [warnings, setWarnings] = useState<ProductWarning[]>([]);
   const [photoErrors, setPhotoErrors] = useState<string[]>([]);
   const [processingPhotos, setProcessingPhotos] = useState<string | null>(null);
+  const [categoryTouched, setCategoryTouched] = useState(Boolean(productId));
+  const [wallapopLoading, setWallapopLoading] = useState(false);
+  const [wallapopError, setWallapopError] = useState<string | null>(null);
+  const [wallapopStatus, setWallapopStatus] = useState<string | null>(null);
+  const [wallapopPreview, setWallapopPreview] = useState<WallapopPreview | null>(null);
+  const [wallapopOverwriteConfirm, setWallapopOverwriteConfirm] = useState(false);
+  const [selectedWallapopImages, setSelectedWallapopImages] = useState<Record<string, boolean>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pendingUrlsRef = useRef(new Set<string>());
 
@@ -301,6 +313,7 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
           setForm(formFromProduct(product));
           setImages(product.images.map((image) => existingFromImage(image)));
           setSlugTouched(true);
+          setCategoryTouched(true);
         } else {
           setSavedProduct(null);
           setDraftId(null);
@@ -310,7 +323,13 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
           });
           setImages([]);
           setSlugTouched(false);
+          setCategoryTouched(false);
         }
+        setWallapopPreview(null);
+        setWallapopError(null);
+        setWallapopStatus(null);
+        setWallapopOverwriteConfirm(false);
+        setSelectedWallapopImages({});
       })
       .catch((error: unknown) => {
         if (!active) return;
@@ -356,9 +375,25 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
 
   const updateForm = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
     setForm((previous) => ({ ...previous, [key]: value }));
+    if (key === 'categoryId') setCategoryTouched(true);
     clearFieldError(key);
     setFormError(null);
+    setWallapopStatus(null);
+    setWallapopOverwriteConfirm(false);
     if (key !== 'status') setSuccessMessage(null);
+  };
+
+  const clearWallapopPreview = () => {
+    setWallapopPreview(null);
+    setWallapopError(null);
+    setWallapopStatus(null);
+    setWallapopOverwriteConfirm(false);
+    setSelectedWallapopImages({});
+  };
+
+  const handleWallapopUrlChange = (value: string) => {
+    updateForm('wallapopUrl', value);
+    clearWallapopPreview();
   };
 
   const handleTitleChange = (value: string) => {
@@ -373,7 +408,7 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
 
   const handlePhotoFiles = async (fileList: FileList | null) => {
     const files = Array.from(fileList ?? []);
-    if (files.length === 0 || processingPhotos !== null) return;
+    if (files.length === 0 || processingPhotos !== null || wallapopLoading) return;
     setPhotoErrors([]);
     clearFieldError('images');
     const remaining = MAX_PRODUCT_IMAGES - images.length;
@@ -405,6 +440,185 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
     setProcessingPhotos(null);
     if (errors.length > 0) setPhotoErrors(errors);
     if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleWallapopPreview = async () => {
+    if (wallapopLoading || saving || processingPhotos !== null) return;
+    const parsed = wallapopItemUrlSchema.safeParse(form.wallapopUrl);
+    if (!parsed.success) {
+      const message =
+        'Pega una URL válida de un anuncio de Wallapop (https://es.wallapop.com/item/…).';
+      setWallapopError(message);
+      setFieldErrors((previous) => ({ ...previous, wallapopUrl: message }));
+      return;
+    }
+    setWallapopLoading(true);
+    setWallapopError(null);
+    setWallapopStatus('Leyendo el anuncio de Wallapop…');
+    setWallapopOverwriteConfirm(false);
+    setWallapopPreview(null);
+    setSelectedWallapopImages({});
+    try {
+      const response = await api.previewWallapop(parsed.data);
+      const remaining = Math.max(0, MAX_PRODUCT_IMAGES - images.length);
+      const selection: Record<string, boolean> = {};
+      response.preview.images.forEach((image, index) => {
+        selection[image.url] = index < remaining;
+      });
+      setWallapopPreview(response.preview);
+      setSelectedWallapopImages(selection);
+      setForm((previous) => ({ ...previous, wallapopUrl: response.preview.wallapopUrl }));
+      clearFieldError('wallapopUrl');
+      setWallapopStatus('Datos del anuncio leídos. Revisa la vista previa antes de aplicarlos.');
+    } catch (error) {
+      setWallapopPreview(null);
+      setSelectedWallapopImages({});
+      setWallapopStatus(null);
+      setWallapopError(
+        errorMessage(
+          error,
+          'No se pudo leer el anuncio de Wallapop. Puedes rellenar los datos a mano.',
+        ),
+      );
+    } finally {
+      setWallapopLoading(false);
+    }
+  };
+
+  const handleApplyWallapopFill = (overwrite: boolean) => {
+    if (!wallapopPreview || !categories) return;
+    const fields = {
+      title: form.title,
+      description: form.description,
+      price: form.price,
+      categoryId: form.categoryId,
+      wallapopUrl: form.wallapopUrl,
+    };
+    const plan = planWallapopFill(fields, wallapopPreview, categories, {
+      treatCategoryAsEmpty: !categoryTouched,
+    });
+    const keys = overwrite ? [...plan.emptyKeys, ...plan.conflictKeys] : plan.emptyKeys;
+    if (keys.length === 0) {
+      setWallapopStatus('No hay campos que rellenar con estos datos.');
+      setWallapopOverwriteConfirm(false);
+      return;
+    }
+    const nextFields = applyWallapopFill(fields, plan, overwrite ? 'all' : 'empty');
+    const changedKeys = (Object.keys(fields) as WallapopFillKey[]).filter(
+      (key) => nextFields[key] !== fields[key],
+    );
+    if (changedKeys.length === 0) {
+      setWallapopStatus('No hay campos que rellenar con estos datos.');
+      setWallapopOverwriteConfirm(false);
+      return;
+    }
+    const errorKey: Record<WallapopFillKey, string> = {
+      title: 'title',
+      description: 'description',
+      price: 'priceCents',
+      categoryId: 'categoryId',
+      wallapopUrl: 'wallapopUrl',
+    };
+    setForm((previous) => ({ ...previous, ...nextFields }));
+    if (changedKeys.includes('categoryId')) setCategoryTouched(true);
+    setFieldErrors((previous) => {
+      const next = { ...previous };
+      for (const key of changedKeys) delete next[errorKey[key]];
+      return next;
+    });
+    setFormError(null);
+    setSuccessMessage(null);
+    setWallapopOverwriteConfirm(false);
+    setWallapopStatus(
+      overwrite
+        ? 'Datos de Wallapop aplicados, incluidos los campos ya rellenados. Revisa antes de guardar.'
+        : 'Datos de Wallapop aplicados en los campos vacíos. Revisa antes de guardar.',
+    );
+  };
+
+  const discardWallapopPreview = () => {
+    clearWallapopPreview();
+  };
+
+  const handleImportWallapopPhotos = async () => {
+    if (!wallapopPreview || saving || wallapopLoading || processingPhotos !== null) return;
+    const selectedUrls = wallapopPreview.images
+      .filter((image) => selectedWallapopImages[image.url])
+      .map((image) => image.url);
+    if (selectedUrls.length === 0) {
+      setWallapopError('Selecciona al menos una foto del anuncio para importar.');
+      return;
+    }
+    const remaining = MAX_PRODUCT_IMAGES - images.length;
+    if (remaining <= 0) {
+      setWallapopError(`Ya tienes el máximo de ${MAX_PRODUCT_IMAGES} fotos.`);
+      return;
+    }
+    const accepted = selectedUrls.slice(0, remaining);
+    const errors: string[] = [];
+    if (selectedUrls.length > accepted.length) {
+      errors.push(`Solo puedes añadir ${remaining} foto(s) más (máximo ${MAX_PRODUCT_IMAGES}).`);
+    }
+    setWallapopError(null);
+    setPhotoErrors([]);
+    setSuccessMessage(null);
+    const succeeded: string[] = [];
+    let imported = 0;
+    setProcessingPhotos(`Importando fotos de Wallapop (0/${accepted.length})…`);
+    try {
+      for (let index = 0; index < accepted.length; index += 1) {
+        const url = accepted[index];
+        if (!url) continue;
+        setProcessingPhotos(`Importando foto de Wallapop (${index + 1}/${accepted.length})…`);
+        try {
+          const blob = await api.fetchWallapopImage(url);
+          const contentType = blob.type.startsWith('image/') ? blob.type : 'image/jpeg';
+          const extension = contentType.includes('png')
+            ? 'png'
+            : contentType.includes('webp')
+              ? 'webp'
+              : 'jpg';
+          const file = new File([blob], `wallapop-${index + 1}.${extension}`, {
+            type: contentType,
+          });
+          const processed = await processImageFile(file);
+          trackPendingUrl(processed.previewUrl);
+          const pending = pendingFromProcessed(processed, crypto.randomUUID());
+          imported += 1;
+          const suffix = ` (foto ${imported})`;
+          const base = (wallapopPreview.title.trim() || 'Foto de Wallapop').slice(
+            0,
+            Math.max(1, 300 - suffix.length),
+          );
+          pending.altText = `${base}${suffix}`;
+          setImages((previous) => [...previous, pending]);
+          succeeded.push(url);
+        } catch (error) {
+          errors.push(`Foto ${index + 1}: ${errorMessage(error, 'No se pudo importar la foto')}`);
+        }
+      }
+    } finally {
+      setProcessingPhotos(null);
+    }
+    if (errors.length > 0) setPhotoErrors(errors);
+    if (imported > 0) {
+      setWallapopPreview((previous) =>
+        previous
+          ? {
+              ...previous,
+              images: previous.images.filter((image) => !succeeded.includes(image.url)),
+            }
+          : previous,
+      );
+      setSelectedWallapopImages((previous) => {
+        const next = { ...previous };
+        for (const url of succeeded) delete next[url];
+        return next;
+      });
+      setWallapopStatus(
+        `${imported} foto(s) de Wallapop añadidas como pendientes de subir al guardar. Revisa y guarda los cambios.`,
+      );
+    }
   };
 
   const removePhoto = (photo: PhotoItem) => {
@@ -459,7 +673,7 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
   };
 
   const handleSave = async () => {
-    if (saving) return;
+    if (saving || wallapopLoading || processingPhotos !== null) return;
     setFieldErrors({});
     setFormError(null);
     setSuccessMessage(null);
@@ -676,6 +890,8 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
       setForm(formFromProduct(finalProduct));
       setImages(finalProduct.images.map((image) => existingFromImage(image)));
       setSlugTouched(true);
+      setCategoryTouched(true);
+      clearWallapopPreview();
       setWarnings(collectedWarnings);
       setSuccessMessage(
         'Cambios guardados. Recuerda pulsar «Publicar cambios» en Resumen para actualizar la web pública.',
@@ -763,6 +979,28 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
     savedProduct?.status === 'published' &&
     form.slug.trim() !== '' &&
     form.slug.trim() !== savedProduct.slug;
+  const wallapopPlan = wallapopPreview
+    ? planWallapopFill(
+        {
+          title: form.title,
+          description: form.description,
+          price: form.price,
+          categoryId: form.categoryId,
+          wallapopUrl: form.wallapopUrl,
+        },
+        wallapopPreview,
+        categories,
+        { treatCategoryAsEmpty: !categoryTouched },
+      )
+    : null;
+  const wallapopSelectedCount = wallapopPreview
+    ? wallapopPreview.images.filter((image) => selectedWallapopImages[image.url]).length
+    : 0;
+  const wallapopRemainingSlots = Math.max(0, MAX_PRODUCT_IMAGES - images.length);
+  const wallapopSuggestedCategory = wallapopPreview
+    ? categories.find((category) => category.slug === wallapopPreview.categoryHintSlug)
+    : undefined;
+  const wallapopBusy = saving || wallapopLoading || processingPhotos !== null;
 
   return (
     <>
@@ -991,12 +1229,35 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
                   type="url"
                   inputMode="url"
                   value={form.wallapopUrl}
-                  onChange={(event) => updateForm('wallapopUrl', event.target.value)}
+                  onChange={(event) => handleWallapopUrlChange(event.target.value)}
                   placeholder="https://es.wallapop.com/item/..."
                   aria-invalid={Boolean(fieldErrors.wallapopUrl)}
-                  aria-describedby={fieldErrors.wallapopUrl ? 'product-wallapop-error' : undefined}
+                  aria-describedby={
+                    fieldErrors.wallapopUrl
+                      ? 'product-wallapop-error product-wallapop-hint'
+                      : 'product-wallapop-hint'
+                  }
                 />
+                <p className="field-hint" id="product-wallapop-hint">
+                  Pega el enlace del anuncio y pulsa «Rellenar desde Wallapop». Se rellenan solo los
+                  campos vacíos; revisa antes de guardar.
+                </p>
+                <div className="actions wallapop-assist-actions">
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    disabled={wallapopBusy || form.wallapopUrl.trim() === ''}
+                    onClick={() => void handleWallapopPreview()}
+                  >
+                    {wallapopLoading ? 'Leyendo anuncio…' : 'Rellenar desde Wallapop'}
+                  </button>
+                </div>
                 <FieldError id="product-wallapop-error" message={fieldErrors.wallapopUrl} />
+                {wallapopError ? (
+                  <p className="field-error" role="alert">
+                    {wallapopError}
+                  </p>
+                ) : null}
               </div>
 
               <div className="field">
@@ -1076,6 +1337,164 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
             </div>
           </section>
 
+          {wallapopPreview && wallapopPlan ? (
+            <section className="panel" aria-labelledby="wallapop-preview-heading">
+              <h2 id="wallapop-preview-heading">Vista previa de Wallapop</h2>
+              <p className="muted small">
+                Revisa los datos del anuncio. No se guarda ni publica nada automáticamente.
+              </p>
+              <dl className="meta-list wallapop-preview-meta">
+                <div>
+                  <dt>Título</dt>
+                  <dd>{wallapopPreview.title}</dd>
+                </div>
+                <div>
+                  <dt>Precio</dt>
+                  <dd>{formatPrice(wallapopPreview.priceCents, 'EUR')}</dd>
+                </div>
+                <div>
+                  <dt>Categoría sugerida</dt>
+                  <dd>{wallapopSuggestedCategory?.name ?? 'Sin coincidencia'}</dd>
+                </div>
+                <div>
+                  <dt>Fotos en el anuncio</dt>
+                  <dd>{wallapopPreview.images.length}</dd>
+                </div>
+              </dl>
+              {wallapopPreview.description ? (
+                <p className="wallapop-preview-description">{wallapopPreview.description}</p>
+              ) : null}
+              {wallapopStatus ? (
+                <p className="notice notice-neutral" role="status">
+                  {wallapopStatus}
+                </p>
+              ) : null}
+              <div className="actions">
+                <button
+                  type="button"
+                  className="btn btn-sm btn-accent"
+                  disabled={wallapopBusy || wallapopPlan.emptyKeys.length === 0}
+                  onClick={() => handleApplyWallapopFill(false)}
+                >
+                  Rellenar campos vacíos
+                </button>
+                {wallapopPlan.conflictKeys.length > 0 ? (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    disabled={wallapopBusy}
+                    onClick={() => setWallapopOverwriteConfirm(true)}
+                  >
+                    Sobrescribir campos rellenados…
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="btn btn-sm btn-ghost"
+                  disabled={wallapopBusy}
+                  onClick={discardWallapopPreview}
+                >
+                  Descartar vista previa
+                </button>
+              </div>
+              {wallapopPlan.emptyKeys.length === 0 &&
+              wallapopPlan.conflictKeys.length === 0 &&
+              wallapopPreview.images.length === 0 ? (
+                <p className="muted small">Los campos ya coinciden con el anuncio.</p>
+              ) : null}
+              {wallapopOverwriteConfirm ? (
+                <div className="notice notice-warning" role="alert">
+                  <p>
+                    Se reemplazarán estos campos ya rellenados:{' '}
+                    {wallapopPlan.conflictKeys.map((key) => WALLAPOP_FILL_LABELS[key]).join(', ')}.
+                  </p>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-danger"
+                      disabled={wallapopBusy}
+                      onClick={() => handleApplyWallapopFill(true)}
+                    >
+                      Sí, reemplazar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-ghost"
+                      disabled={wallapopBusy}
+                      onClick={() => setWallapopOverwriteConfirm(false)}
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              {wallapopPreview.images.length > 0 ? (
+                <div className="wallapop-photos">
+                  <h3>Fotos del anuncio</h3>
+                  <p className="muted small">
+                    Se descargan a través del admin y se procesan en tu navegador como el resto de
+                    fotos; la web pública nunca enlaza directamente a Wallapop.
+                  </p>
+                  <p className="field-hint">
+                    {wallapopRemainingSlots === 0
+                      ? `Ya tienes el máximo de ${MAX_PRODUCT_IMAGES} fotos.`
+                      : `Puedes añadir hasta ${wallapopRemainingSlots} foto(s) más (máximo ${MAX_PRODUCT_IMAGES}).`}
+                  </p>
+                  <div className="wallapop-photo-grid">
+                    {wallapopPreview.images.map((image, index) => {
+                      const checked = Boolean(selectedWallapopImages[image.url]);
+                      const disabled =
+                        wallapopBusy ||
+                        (!checked && wallapopSelectedCount >= wallapopRemainingSlots);
+                      return (
+                        <label
+                          key={image.url}
+                          className={`wallapop-photo-option${checked ? ' is-selected' : ''}`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={disabled}
+                            onChange={(event) => {
+                              const nextChecked = event.target.checked;
+                              setSelectedWallapopImages((previous) => ({
+                                ...previous,
+                                [image.url]: nextChecked,
+                              }));
+                              setWallapopError(null);
+                            }}
+                          />
+                          <img
+                            src={wallapopImageProxyUrl(image.url)}
+                            alt=""
+                            loading="lazy"
+                            width="96"
+                            height="96"
+                          />
+                          <span>Foto {index + 1}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      disabled={
+                        wallapopBusy || wallapopSelectedCount === 0 || wallapopRemainingSlots === 0
+                      }
+                      onClick={() => void handleImportWallapopPhotos()}
+                    >
+                      Importar fotos seleccionadas ({wallapopSelectedCount})
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className="muted small">Este anuncio no tiene fotos disponibles.</p>
+              )}
+            </section>
+          ) : null}
+
           <section className="panel" aria-labelledby="product-photos-heading">
             <div className="panel-head">
               <div>
@@ -1099,7 +1518,10 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
                 accept="image/jpeg,image/png,image/webp"
                 multiple
                 disabled={
-                  saving || processingPhotos !== null || images.length >= MAX_PRODUCT_IMAGES
+                  saving ||
+                  wallapopLoading ||
+                  processingPhotos !== null ||
+                  images.length >= MAX_PRODUCT_IMAGES
                 }
                 onChange={(event) => void handlePhotoFiles(event.target.files)}
                 aria-describedby={
@@ -1240,7 +1662,11 @@ export function ProductForm({ me, productId }: { me: MeResponse; productId?: str
         </fieldset>
 
         <div className="form-actions">
-          <button type="submit" className="btn btn-accent" disabled={saving}>
+          <button
+            type="submit"
+            className="btn btn-accent"
+            disabled={saving || wallapopLoading || processingPhotos !== null}
+          >
             {saving
               ? 'Guardando…'
               : savedProduct
