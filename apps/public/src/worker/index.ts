@@ -38,6 +38,49 @@ function nowIso(): string {
 
 const app = new Hono<PublicAppBindings>();
 
+const UUID_PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const PUBLIC_MEDIA_KEY_PATTERN = new RegExp(
+  `^(?:products\\/${UUID_PATTERN}\\/${UUID_PATTERN}\\/\\d+\\.(?:webp|jpg|jpeg|png)|content\\/${UUID_PATTERN}\\/\\d+\\.(?:webp|jpg|jpeg|png))$`,
+  'i',
+);
+
+export function isPublicMediaKey(key: string): boolean {
+  return PUBLIC_MEDIA_KEY_PATTERN.test(key);
+}
+
+function mediaContentType(key: string): string {
+  const lower = key.toLowerCase();
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  return 'application/octet-stream';
+}
+
+app.get('/media/*', async (c) => {
+  const bucket = c.env.MEDIA_PUBLIC;
+  if (!bucket) return c.text('No encontrado', 404);
+  const rawKey = new URL(c.req.url).pathname.slice('/media/'.length);
+  let key: string;
+  try {
+    key = decodeURIComponent(rawKey);
+  } catch {
+    return c.text('No encontrado', 404);
+  }
+  if (!isPublicMediaKey(key)) return c.text('No encontrado', 404);
+  const object = await bucket.get(key);
+  if (!object) return c.text('No encontrado', 404);
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set('Content-Type', headers.get('Content-Type') ?? mediaContentType(key));
+  if (!headers.has('Cache-Control')) {
+    headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+  }
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  headers.set('ETag', object.httpEtag);
+  return new Response(object.body, { status: 200, headers });
+});
+
 app.use('/api/*', async (c, next) => {
   await next();
   c.header('Cache-Control', 'no-store');

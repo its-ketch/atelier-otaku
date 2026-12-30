@@ -1,0 +1,10 @@
+{
+  "workersDevSubdomain": "yamatcg",
+  "admin": {
+    "d1DatabaseId": "REPLACE_WITH_PREVIEW_D1_DATABASE_ID",
+    "adminEmails": "REPLACE_WITH_ALLOWLISTED_EMAILS_COMMA_SEPARATED",
+    "accessTeamDomain": "https://REPLACE_WITH_YOUR_TEAM.cloudflareaccess.com",
+    "accessAud": "REPLACE_WITH_ACCESS_APPLICATION_AUD"
+  },
+  "publicR2DevUrl": "https://pub-REPLACE_WITH_PREVIEW_BUCKET.r2.dev"
+}

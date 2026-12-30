@@ -2,6 +2,7 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+apps/admin/wrangler.preview.jsonc
 .dev.vars
 .env
 .env.*

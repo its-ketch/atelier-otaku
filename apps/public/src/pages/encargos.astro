@@ -7,6 +7,7 @@ const snapshot = await getSnapshot();
 const { content } = snapshot;
 const socials = content.socialLinks;
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const demoMode = import.meta.env.PUBLIC_DEMO_MODE === 'true';
 const steps = content.commission.process
   .split(/\n\s*\n/)
   .map((block) => {
@@ -69,6 +70,15 @@ const steps = content.commission.process
 
       <div>
         <div class="form-card" data-commission-root>
+          {demoMode ? (
+            <>
+              <h2>Formulario</h2>
+              <p class="notice notice-info">
+                El formulario de encargos está desactivado en esta demo. Si quieres hablar de una pieza, escríbeme por Instagram usando el botón de al lado.
+              </p>
+            </>
+          ) : (
+            <>
           <h2>Cuéntame tu idea</h2>
           <noscript>
             <p class="notice notice-info">
@@ -147,6 +157,8 @@ const steps = content.commission.process
               Al enviar, recibiré tu mensaje en la bandeja del taller. Si algo falla, el botón de Instagram de al lado siempre está disponible.
             </p>
           </form>
+            </>
+          )}
         </div>
       </div>
     </div>

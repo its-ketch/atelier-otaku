@@ -22,7 +22,10 @@
     "db:migrate:local": "node scripts/db.mjs migrate",
     "db:seed:local": "node scripts/db.mjs seed",
     "db:reset:local": "node scripts/db.mjs reset",
-    "seed:wallapop": "node scripts/seed-wallapop.mjs"
+    "seed:wallapop": "node scripts/seed-wallapop.mjs",
+    "preview:admin:deploy": "node scripts/preview.mjs deploy-admin",
+    "preview:sync": "node scripts/preview.mjs sync",
+    "preview:public:deploy": "node scripts/preview.mjs deploy-public"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
