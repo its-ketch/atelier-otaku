@@ -1,0 +1,330 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { formatPriceCents, type SiteSnapshot, type SnapshotProduct } from '@atelier/shared';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import { getSnapshot } from '../../lib/snapshot.ts';
+import { categoryById, relatedProducts } from '../../lib/catalog.ts';
+import { imageDimensions, imageSrcset, imageUrl } from '../../lib/media.ts';
+import { AVAILABILITY_LABELS, absoluteUrl } from '../../lib/site.ts';
+
+export const getStaticPaths = (async () => {
+  const snapshot = await getSnapshot();
+  return snapshot.products.map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}) satisfies GetStaticPaths;
+
+const { product } = Astro.props as { product: SnapshotProduct };
+const snapshot: SiteSnapshot = await getSnapshot();
+const category = categoryById(snapshot, product.categoryId);
+const socials = snapshot.content.socialLinks;
+const related = relatedProducts(snapshot, product);
+
+const images = [...product.images].sort((a, b) => a.position - b.position);
+const mainImage = images[0];
+const galleryItems = images.map((image) => ({
+  src: imageUrl(image, 960),
+  srcset: imageSrcset(image),
+  alt: image.altText || product.title,
+  width: imageDimensions(image).width,
+  height: imageDimensions(image).height,
+}));
+
+const isAvailable = product.availability === 'available';
+const showWallapop = isAvailable && Boolean(product.wallapopUrl);
+const instagramHref = product.instagramUrl ?? socials.instagramDmUrl;
+const canonicalPath = `/coleccion/${product.slug}/`;
+const canonicalUrl = absoluteUrl(canonicalPath);
+const availabilityLabel = AVAILABILITY_LABELS[product.availability];
+const bodyClass = showWallapop ? 'has-sticky-cta' : undefined;
+
+const stateNote =
+  product.availability === 'reserved'
+    ? 'Esta pieza está reservada. Si te encanta, escríbeme por Instagram y te aviso si vuelve a estar disponible o te preparo algo parecido.'
+    : product.availability === 'sold'
+      ? 'Esta pieza ya está vendida. Puedo prepararte algo inspirado en ella por encargo o por Instagram.'
+      : !product.wallapopUrl
+        ? 'Esta pieza está disponible. Escríbeme por Instagram para comprarla o resolver cualquier duda.'
+        : null;
+
+const metaDescription =
+  product.description.trim().length > 0
+    ? product.description.replace(/\s+/g, ' ').slice(0, 158)
+    : `${product.title} hecho a mano por Atelier Otaku en Madrid.`;
+
+const schemaAvailability = {
+  available: 'https://schema.org/InStock',
+  reserved: 'https://schema.org/LimitedAvailability',
+  sold: 'https://schema.org/SoldOut',
+} as const;
+
+const jsonLd =
+  product.title.trim().length > 0 && product.priceCents > 0 && images.length > 0
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.title,
+        description: product.description || undefined,
+        image: images.map((image) => imageUrl(image, 960)),
+        sku: product.id,
+        category: category?.name,
+        offers: {
+          '@type': 'Offer',
+          url: canonicalUrl,
+          priceCurrency: 'EUR',
+          price: (product.priceCents / 100).toFixed(2),
+          availability: schemaAvailability[product.availability],
+          itemCondition: 'https://schema.org/NewCondition',
+        },
+      }).replace(/</g, '\\u003c')
+    : null;
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title={product.title}
+  description={metaDescription}
+  canonicalPath={canonicalPath}
+  bodyClass={bodyClass}
+  ogImage={mainImage ? imageUrl(mainImage, 960) : undefined}
+>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Migas de pan">
+      <ol class="breadcrumb-list">
+        <li><a href="/">Inicio</a></li>
+        <li><a href="/coleccion/">Colección</a></li>
+        <li aria-current="page">{product.title}</li>
+      </ol>
+    </nav>
+
+    <article class="product-detail" data-gallery>
+      <div class="gallery">
+        {
+          mainImage ? (
+            <figure class="gallery-main">
+              <img
+                data-gallery-main
+                src={galleryItems[0]?.src}
+                srcset={galleryItems[0]?.srcset}
+                sizes="(max-width: 859px) 92vw, 48vw"
+                width={galleryItems[0]?.width}
+                height={galleryItems[0]?.height}
+                alt={galleryItems[0]?.alt}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+              <button type="button" class="gallery-zoom" data-gallery-open>
+                Abrir galería
+              </button>
+            </figure>
+          ) : (
+            <div class="empty-state">Sin imágenes disponibles.</div>
+          )
+        }
+
+        {
+          galleryItems.length > 1 ? (
+            <div class="gallery-thumbs" role="group" aria-label="Miniaturas de la galería">
+              {galleryItems.map((item, index) => (
+                <button
+                  type="button"
+                  class="gallery-thumb"
+                  data-gallery-thumb
+                  data-index={index}
+                  data-src={item.src}
+                  data-srcset={item.srcset}
+                  data-alt={item.alt}
+                  aria-label={`Ver imagen ${index + 1} de ${galleryItems.length}`}
+                  aria-current={index === 0 ? 'true' : 'false'}
+                >
+                  <img src={item.src} alt="" width="74" height="74" loading="lazy" decoding="async" />
+                </button>
+              ))}
+            </div>
+          ) : null
+        }
+      </div>
+
+      <div class="product-info">
+        <div class="product-title-row">
+          <div class="badge-row">
+            <span class={`badge badge-${product.availability}`}>{availabilityLabel}</span>
+            {category ? <a class="badge badge-soft" href={`/coleccion/categoria/${category.slug}/`}>{category.name}</a> : null}
+          </div>
+          <h1>{product.title}</h1>
+          <div class="price-row">
+            <p class="price">{formatPriceCents(product.priceCents)}</p>
+            <span class="muted small">Pieza única hecha a mano</span>
+          </div>
+        </div>
+
+        {stateNote ? (
+          <p class:list={['state-note', { sold: product.availability === 'sold' }]}>{stateNote}</p>
+        ) : null}
+
+        <div class="cta-row">
+          {
+            showWallapop && product.wallapopUrl ? (
+              <a class="btn btn-primary" href={product.wallapopUrl} target="_blank" rel="noopener noreferrer">
+                Comprar en Wallapop
+                <span aria-hidden="true">↗</span>
+              </a>
+            ) : null
+          }
+          {
+            instagramHref ? (
+              <a class="btn btn-instagram" href={instagramHref} target="_blank" rel="noopener noreferrer">
+                <Icon name="instagram" />
+                Preguntar por Instagram
+              </a>
+            ) : null
+          }
+        </div>
+
+        {product.description ? <p class="description">{product.description}</p> : null}
+
+        {
+          product.materials || product.dimensions || product.care ? (
+            <dl class="detail-list">
+              {product.materials ? (
+                <div>
+                  <dt>Materiales</dt>
+                  <dd>{product.materials}</dd>
+                </div>
+              ) : null}
+              {product.dimensions ? (
+                <div>
+                  <dt>Medidas aproximadas</dt>
+                  <dd>{product.dimensions}</dd>
+                </div>
+              ) : null}
+              {product.care ? (
+                <div>
+                  <dt>Cuidados</dt>
+                  <dd>{product.care}</dd>
+                </div>
+              ) : null}
+            </dl>
+          ) : null
+        }
+
+        <div class="share-row">
+          <button
+            type="button"
+            class="btn btn-secondary btn-share"
+            data-share
+            data-url={canonicalUrl}
+            hidden
+          >
+            <Icon name="share" />
+            Compartir
+          </button>
+          <span class="muted small" data-share-status aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  {
+    related.length > 0 ? (
+      <section class="section related-section" aria-labelledby="related-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Más del taller</p>
+              <h2 id="related-title">También te puede gustar</h2>
+            </div>
+            {category ? (
+              <a class="btn btn-secondary" href={`/coleccion/categoria/${category.slug}/`}>
+                Ver {category.name}
+              </a>
+            ) : null}
+          </div>
+          <div class="product-grid">
+            {related.map((item) => (
+              <ProductCard snapshot={snapshot} product={item} />
+            ))}
+          </div>
+        </div>
+      </section>
+    ) : null
+  }
+
+  {
+    showWallapop && product.wallapopUrl ? (
+      <div class="sticky-cta">
+        <a class="btn btn-primary" href={product.wallapopUrl} target="_blank" rel="noopener noreferrer">
+          Comprar en Wallapop
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    ) : null
+  }
+
+  <dialog class="lightbox" data-lightbox aria-label={`Galería de ${product.title}`}>
+    <div class="lightbox-inner">
+      <img class="lightbox-image" data-lightbox-image src={galleryItems[0]?.src} alt={galleryItems[0]?.alt} />
+      <div class="lightbox-bar">
+        <button type="button" class="lightbox-btn" data-lightbox-prev aria-label="Imagen anterior">←</button>
+        <span class="small" data-lightbox-counter aria-live="polite">1 / {Math.max(galleryItems.length, 1)}</span>
+        <button type="button" class="lightbox-btn" data-lightbox-next aria-label="Imagen siguiente">→</button>
+        <button type="button" class="lightbox-btn" data-lightbox-close>Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  {jsonLd ? <script type="application/ld+json" set:html={jsonLd} /> : null}
+
+  <script>
+    import '../../scripts/gallery.ts';
+    import '../../scripts/share.ts';
+  </script>
+</BaseLayout>
+
+<style>
+  .breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    gap: 0;
+  }
+
+  .breadcrumb {
+    margin-top: 26px;
+  }
+
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  a.badge {
+    text-decoration: none;
+  }
+
+  .price-row .muted {
+    padding-bottom: 2px;
+  }
+
+  .btn-share {
+    width: auto;
+  }
+
+  .related-section {
+    padding-bottom: 0;
+    margin-top: clamp(24px, 6vw, 56px);
+    background: linear-gradient(180deg, transparent, var(--lavender) 35%, transparent);
+  }
+
+  @media (max-width: 859px) {
+    .product-detail + .related-section {
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSnapshot } from '../lib/snapshot.ts';
+
+const snapshot = await getSnapshot();
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title="Página no encontrada"
+  description="La página que buscas no existe en Atelier Otaku."
+  robots="noindex, follow"
+>
+  <div class="container">
+    <section class="not-found">
+      <p class="eyebrow">Error 404</p>
+      <h1>Esta página se perdió en el taller</h1>
+      <p class="lead">Puede que el enlace haya cambiado o que la pieza ya no esté publicada. Vuelve al inicio o explora la colección.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/">Ir al inicio</a>
+        <a class="btn btn-secondary" href="/coleccion/">Ver la colección</a>
+        <a class="btn btn-secondary" href="/encargos/">Pedir un encargo</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+    margin-top: clamp(24px, 5vw, 48px);
+    padding: clamp(32px, 7vw, 72px) clamp(24px, 5vw, 56px);
+    border-radius: 28px 28px 56px 28px;
+    background:
+      radial-gradient(circle at 86% 12%, rgb(251 222 34 / 24%), transparent 26%),
+      radial-gradient(circle at 12% 88%, rgb(124 58 237 / 32%), transparent 34%),
+      linear-gradient(150deg, var(--navy-night), #0b0b5e 58%, #1d1b86);
+    color: var(--cream);
+    box-shadow: 0 20px 44px rgb(5 5 63 / 18%);
+    max-width: 820px;
+  }
+
+  .not-found::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(2px 2px at 14% 24%, #fff3a6 50%, transparent 52%),
+      radial-gradient(1.5px 1.5px at 42% 12%, #fff 50%, transparent 52%),
+      radial-gradient(2px 2px at 72% 18%, #fbde22 50%, transparent 52%),
+      radial-gradient(1.5px 1.5px at 88% 62%, #fff3a6 50%, transparent 52%),
+      radial-gradient(1.5px 1.5px at 8% 76%, #fff 50%, transparent 52%);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  .not-found > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .not-found .eyebrow {
+    color: var(--yellow);
+    opacity: 1;
+  }
+
+  .not-found h1 {
+    color: #fff9e9;
+    text-wrap: balance;
+  }
+
+  .not-found .lead {
+    color: rgb(255 248 232 / 86%);
+  }
+
+  .not-found .btn-secondary {
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+
+  .not-found .btn-secondary:hover {
+    background: rgb(251 222 34 / 14%);
+  }
+</style>

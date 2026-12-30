@@ -1,0 +1,35 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CollectionView from '../../../components/CollectionView.astro';
+import { getSnapshot } from '../../../lib/snapshot.ts';
+import { filterProducts } from '../../../lib/catalog.ts';
+import { STATUS_VIEWS } from '../../../lib/site.ts';
+
+export const getStaticPaths = (() =>
+  STATUS_VIEWS.map((view) => ({
+    params: { estado: view.slug },
+    props: { label: view.label, availability: view.availability },
+  }))) satisfies GetStaticPaths;
+
+const { estado } = Astro.params;
+const { label } = Astro.props;
+const snapshot = await getSnapshot();
+const products = filterProducts(snapshot, { estado });
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title={`${label} · Colección`}
+  description={`Piezas ${label.toLowerCase()} de Atelier Otaku.`}
+  canonicalPath="/coleccion/"
+  robots="noindex, follow"
+>
+  <CollectionView
+    snapshot={snapshot}
+    products={products}
+    title={label}
+    intro={`Piezas en estado «${label.toLowerCase()}». Vuelve a la colección para ver todas las creaciones.`}
+    estado={estado}
+  />
+</BaseLayout>

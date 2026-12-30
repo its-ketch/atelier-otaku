@@ -1,0 +1,234 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { getSnapshot } from '../lib/snapshot.ts';
+
+const snapshot = await getSnapshot();
+const { content } = snapshot;
+const socials = content.socialLinks;
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const steps = content.commission.process
+  .split(/\n\s*\n/)
+  .map((block) => {
+    const lines = block.split('\n').map((line) => line.trim()).filter(Boolean);
+    const heading = (lines[0] ?? '').replace(/^\d+\.\s*/, '');
+    return { heading, body: lines.slice(1).join(' ') };
+  })
+  .filter((step) => step.heading.length > 0);
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title="Encargos"
+  description="Pide una pieza personalizada a Atelier Otaku: cuéntame tu idea, colores o personaje favorito y lo hacemos realidad a mano."
+  canonicalPath="/encargos/"
+>
+  <div class="container">
+    <header class="page-hero">
+      <p class="eyebrow">Encargos</p>
+      <h1>Piezas hechas para ti</h1>
+      <p class="lead">{content.commission.intro}</p>
+    </header>
+
+    <div class="commission-layout">
+      <div class="commission-info">
+        <h2>Cómo funciona</h2>
+        {steps.length > 0 ? (
+          <ol class="process-list">
+            {steps.map((step) => (
+              <li>
+                <h3>{step.heading}</h3>
+                {step.body ? <p>{step.body}</p> : null}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="description">{content.commission.process}</p>
+        )}
+
+        <p class="notice notice-info">
+          En esta web no se realizan pagos ni se formalizan pedidos. El presupuesto, el pago y la entrega se acuerdan directamente contigo antes de empezar.
+        </p>
+
+        <div class="fallback-card">
+          <h2>¿Prefieres Instagram?</h2>
+          <p>Escríbeme por DM y hablamos de tu idea sin compromiso. Es la alternativa más rápida si no quieres usar el formulario.</p>
+          {socials.instagramDmUrl ? (
+            <a class="btn btn-instagram" href={socials.instagramDmUrl} target="_blank" rel="noopener noreferrer">
+              <Icon name="instagram" />
+              Escríbeme por DM
+            </a>
+          ) : socials.instagram ? (
+            <a class="btn btn-instagram" href={socials.instagram} target="_blank" rel="noopener noreferrer">
+              <Icon name="instagram" />
+              Abrir Instagram
+            </a>
+          ) : null}
+        </div>
+      </div>
+
+      <div>
+        <div class="form-card" data-commission-root>
+          <h2>Cuéntame tu idea</h2>
+          <noscript>
+            <p class="notice notice-info">
+              El formulario necesita JavaScript para funcionar. Mientras tanto, escríbeme por Instagram usando el botón de al lado.
+            </p>
+          </noscript>
+
+          <form
+            data-commission-form
+            method="post"
+            action="/api/commissions"
+            enctype="multipart/form-data"
+            novalidate
+          >
+            <div class="field">
+              <label for="commission-name">Nombre</label>
+              <input id="commission-name" name="name" type="text" autocomplete="given-name" required minlength="2" maxlength="80" />
+            </div>
+
+            <div class="field">
+              <label for="commission-contact">Email o usuario de Instagram</label>
+              <input id="commission-contact" name="contact" type="text" autocomplete="email" required minlength="3" maxlength="120" aria-describedby="commission-contact-hint" />
+              <p class="hint" id="commission-contact-hint">Por ejemplo: hola@ejemplo.com o @tu_usuario</p>
+            </div>
+
+            <div class="field">
+              <label for="commission-message">Tu idea</label>
+              <textarea id="commission-message" name="message" required minlength="20" maxlength="2000" aria-describedby="commission-message-hint"></textarea>
+              <p class="hint" id="commission-message-hint">Cuéntame el personaje, los colores, el tipo de pieza o cualquier detalle que te ayude a explicarla. Mínimo 20 caracteres.</p>
+            </div>
+
+            <div class="field">
+              <label for="commission-budget">Presupuesto aproximado (opcional)</label>
+              <input id="commission-budget" name="budget" type="text" maxlength="80" aria-describedby="commission-budget-hint" />
+              <p class="hint" id="commission-budget-hint">Un rango orientativo ayuda a proponer materiales y tamaño.</p>
+            </div>
+
+            <div class="field">
+              <label for="commission-image">Imagen de referencia (opcional)</label>
+              <input id="commission-image" name="reference" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="commission-image-hint" />
+              <p class="hint" id="commission-image-hint">Una sola imagen en JPEG, PNG o WebP. Se comprime en tu dispositivo y no se publica. Evita subir documentos o datos personales.</p>
+            </div>
+
+            <div class="field honeypot" aria-hidden="true">
+              <label for="commission-website">No rellenes este campo</label>
+              <input id="commission-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <div class="consent">
+                <input id="commission-consent" name="consent" type="checkbox" value="true" required />
+                <label for="commission-consent">
+                  He leído y acepto la <a href="/privacidad/">política de privacidad</a> y el tratamiento de mis datos para responder a este encargo.
+                </label>
+              </div>
+            </div>
+
+            {
+              turnstileSiteKey ? (
+                <div class="turnstile-field">
+                  <div class="turnstile-slot" data-turnstile data-sitekey={turnstileSiteKey}></div>
+                </div>
+              ) : (
+                <p class="notice notice-info" data-turnstile-missing>
+                  La verificación anti-spam se activa al publicar la web en producción.
+                </p>
+              )
+            }
+
+            <div class="form-status" data-form-status role="alert" hidden></div>
+
+            <button type="submit" class="btn btn-primary btn-block" data-submit-button>
+              Enviar solicitud
+            </button>
+            <p class="hint">
+              Al enviar, recibiré tu mensaje en la bandeja del taller. Si algo falla, el botón de Instagram de al lado siempre está disponible.
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import '../scripts/commission.ts';
+  </script>
+</BaseLayout>
+
+<style>
+  .commission-info {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+  }
+
+  .process-list li {
+    display: grid;
+    gap: 4px;
+  }
+
+  .process-list li::before {
+    top: 16px;
+  }
+
+  .process-list h3 {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.12rem;
+    color: var(--navy);
+  }
+
+  .process-list p {
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+
+  .notice-info {
+    background: linear-gradient(180deg, #fffdf6, #fff7e2);
+    color: var(--navy);
+    border: 1.5px solid rgb(243 207 76 / 75%);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 0.94rem;
+  }
+
+  .fallback-card .btn {
+    justify-self: start;
+  }
+
+  .honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .turnstile-field {
+    min-height: 68px;
+  }
+
+  [data-commission-form].is-success {
+    display: none;
+  }
+
+  .form-success {
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+    border-radius: var(--radius-md);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .form-success h2 {
+    color: var(--success);
+  }
+
+  .form-success p {
+    color: var(--success);
+  }
+</style>

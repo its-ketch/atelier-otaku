@@ -1,0 +1,166 @@
+---
+import type { SiteSnapshot } from '@atelier/shared';
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { LEGAL_LINKS, NAV_LINKS, SITE_URL } from '../lib/site.ts';
+
+interface Props {
+  snapshot: SiteSnapshot;
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  robots?: string;
+  bodyClass?: string;
+  ogImage?: string;
+}
+
+const {
+  snapshot,
+  title,
+  description = 'Atelier Otaku: pendientes, llaveros y tesoros hechos a mano en Madrid. Piezas únicas inspiradas en tus mundos favoritos.',
+  canonicalPath,
+  robots,
+  bodyClass,
+  ogImage,
+} = Astro.props;
+
+const fullTitle = title === 'Atelier Otaku' ? title : `${title} · Atelier Otaku`;
+const canonicalUrl = new URL(canonicalPath ?? (Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`), SITE_URL).href;
+const currentPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const socials = snapshot.content.socialLinks;
+const announcement = snapshot.content.announcement.trim();
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(href);
+}
+
+const socialLinks = [
+  socials.instagram ? { href: socials.instagram, label: 'Instagram', icon: 'instagram' as const } : null,
+  socials.wallapop ? { href: socials.wallapop, label: 'Wallapop', icon: 'wallapop' as const } : null,
+  socials.tiktok ? { href: socials.tiktok, label: 'TikTok', icon: 'tiktok' as const } : null,
+  socials.x ? { href: socials.x, label: 'X', icon: 'x' as const } : null,
+  socials.email ? { href: `mailto:${socials.email}`, label: 'Email', icon: 'mail' as const } : null,
+].filter((link): link is NonNullable<typeof link> => link !== null);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {robots ? <meta name="robots" content={robots} /> : null}
+    <meta name="theme-color" content="#00007e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Atelier Otaku" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {ogImage ? <meta property="og:image" content={ogImage} /> : null}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="preload" href="/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class={bodyClass}>
+    <a href="#contenido" class="skip-link">Saltar al contenido</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/" aria-label="Atelier Otaku, ir al inicio">
+          <img class="brand-logo" src="/brand/logo.jpg" alt="" width="42" height="42" />
+          <span class="brand-name">Atelier Otaku</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          {NAV_LINKS.map((link) => (
+            <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
+          ))}
+        </nav>
+
+        <div class="header-actions">
+          {socials.instagram ? (
+            <a class="icon-link" href={socials.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram de Atelier Otaku">
+              <Icon name="instagram" />
+            </a>
+          ) : null}
+          {socials.wallapop ? (
+            <a class="icon-link" href={socials.wallapop} target="_blank" rel="noopener noreferrer" aria-label="Wallapop de Atelier Otaku">
+              <Icon name="wallapop" />
+            </a>
+          ) : null}
+          <details class="mobile-menu">
+            <summary>
+              <Icon name="menu" class="menu-icon" />
+              Menú
+            </summary>
+            <nav class="mobile-menu-panel" aria-label="Navegación móvil">
+              {NAV_LINKS.map((link) => (
+                <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
+              ))}
+              <div class="menu-socials">
+                {socialLinks.map((link) => (
+                  <a href={link.href} target={link.icon === 'mail' ? undefined : '_blank'} rel={link.icon === 'mail' ? undefined : 'noopener noreferrer'}>
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    {announcement ? <div class="announcement" role="status">{announcement}</div> : null}
+
+    <main id="contenido" class="site-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <span class="brand-name">Atelier Otaku</span>
+            <p>Piezas únicas hechas a mano en Madrid. Pendientes, llaveros y pequeños tesoros inspirados en tus mundos favoritos.</p>
+            <div class="social-row">
+              {socialLinks.map((link) => (
+                <a class="social-pill" href={link.href} target={link.icon === 'mail' ? undefined : '_blank'} rel={link.icon === 'mail' ? undefined : 'noopener noreferrer'}>
+                  <Icon name={link.icon} />
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h2>Explora</h2>
+            <ul>
+              {NAV_LINKS.map((link) => (
+                <li><a href={link.href}>{link.label}</a></li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h2>Información</h2>
+            <ul>
+              {LEGAL_LINKS.map((link) => (
+                <li><a href={link.href}>{link.label}</a></li>
+              ))}
+              {socials.email ? <li><a href={`mailto:${socials.email}`}>{socials.email}</a></li> : null}
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>© {new Date().getFullYear()} Atelier Otaku. Hecho a mano en Madrid.</p>
+          <p>Creaciones fan-made sin afiliación oficial con las franquicias o marcas a las que puedan inspirarse.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

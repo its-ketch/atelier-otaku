@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSnapshot } from '../lib/snapshot.ts';
+
+const snapshot = await getSnapshot();
+const email = snapshot.content.socialLinks.email ?? 'hola@atelierotaku.es';
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title="Aviso legal"
+  description="Aviso legal e información del titular de Atelier Otaku."
+  canonicalPath="/aviso-legal/"
+>
+  <div class="container">
+    <header class="page-hero">
+      <p class="eyebrow">Información legal</p>
+      <h1>Aviso legal</h1>
+      <p class="lead">Datos identificativos del titular y condiciones de uso de este sitio web.</p>
+    </header>
+
+    <div class="prose legal-prose">
+      <p class="legal-draft">
+        Borrador de trabajo pendiente de revisión legal antes del lanzamiento. Los datos entre corchetes deben completarse.
+      </p>
+
+      <h2>1. Titular del sitio</h2>
+      <ul>
+        <li><strong>Titular:</strong> [Nombre y apellidos del titular o denominación]</li>
+        <li><strong>NIF:</strong> [NIF pendiente]</li>
+        <li><strong>Domicilio profesional:</strong> [Dirección profesional pendiente], Madrid, España</li>
+        <li><strong>Correo electrónico:</strong> <a href={`mailto:${email}`}>{email}</a></li>
+      </ul>
+
+      <h2>2. Objeto del sitio web</h2>
+      <p>Atelier Otaku es un escaparate informativo y catálogo de creaciones artesanales hechas a mano. La web muestra piezas, precios orientativos y disponibilidad, y enlaza a las fichas de venta en Wallapop.</p>
+      <p>En esta web no se procesan pagos, no se celebra ningún contrato de compraventa y no se aceptan pedidos online. Las compras se realizan en Wallapop conforme a sus términos. Los encargos se presupuestan y acuerdan directamente con el taller.</p>
+
+      <h2>3. Uso del sitio</h2>
+      <p>El acceso a la web es libre y gratuito. La persona usuaria se compromete a hacer un uso lícito de los contenidos y a no realizar acciones que puedan dañar el sitio, afectar a su funcionamiento o vulnerar los derechos de terceros.</p>
+      <p>La información sobre disponibilidad y precios se actualiza manualmente y puede sufrir pequeños desfases respecto a Wallapop. La disponibilidad definitiva es la que figure en la ficha de Wallapop en el momento de la compra.</p>
+
+      <h2>4. Propiedad intelectual e industrial</h2>
+      <p>Los textos, fotografías de las piezas, ilustraciones, diseño y código de este sitio pertenecen a Atelier Otaku o se utilizan con autorización, salvo las fuentes tipográficas y recursos de código abierto indicados en sus respectivas licencias. No se permite su reproducción, distribución o comunicación pública sin autorización previa, salvo los usos permitidos por la ley.</p>
+      <p>Las marcas, personajes y franquicias que puedan inspirar las creaciones pertenecen a sus titulares respectivos. Atelier Otaku no mantiene relación de patrocinio, afiliación ni respaldo con dichos titulares.</p>
+
+      <h2>5. Creaciones fan-made</h2>
+      <p>Las piezas publicadas son creaciones artesanales de fans hechas a mano, no productos oficiales ni licenciados. Si eres titular de derechos y consideras que algún contenido debe revisarse o retirarse, escríbenos a <a href={`mailto:${email}`}>{email}</a> y lo atenderemos lo antes posible.</p>
+
+      <h2>6. Enlaces externos</h2>
+      <p>La web incluye enlaces a plataformas externas como Instagram, Wallapop, TikTok y X. No nos hacemos responsables de sus contenidos, políticas o disponibilidad. El acceso a esos sitios se realiza bajo la responsabilidad de la persona usuaria y conforme a sus propias condiciones.</p>
+
+      <h2>7. Responsabilidad</h2>
+      <p>Procuramos que la información publicada sea correcta y esté actualizada, pero no garantizamos la ausencia de errores, interrupciones o incidencias técnicas. En la medida permitida por la ley, no respondemos de daños derivados del uso de la web o de la confianza depositada en su contenido informativo.</p>
+
+      <h2>8. Legislación aplicable y jurisdicción</h2>
+      <p>Este aviso legal se rige por la legislación española. Para cualquier controversia con personas consumidoras se estará a lo dispuesto en la normativa de consumo y en los juzgados y tribunales que resulten competentes conforme a derecho.</p>
+
+      <h2>9. Contacto</h2>
+      <p>Para cualquier consulta sobre este aviso legal puedes escribir a <a href={`mailto:${email}`}>{email}</a>.</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-prose {
+    padding-bottom: 24px;
+  }
+
+  .legal-draft {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--warning-bg);
+    color: var(--warning);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+</style>

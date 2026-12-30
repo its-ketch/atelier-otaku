@@ -1,0 +1,21 @@
+---
+interface Props {
+  active: 1 | 2 | 3 | 4;
+}
+
+const { active } = Astro.props;
+const styles = [
+  { number: 1 as const, href: '/laboratorio/estilo-1/', label: '1 · Mahou Star Atelier' },
+  { number: 2 as const, href: '/laboratorio/estilo-2/', label: '2 · Retro Arcade Otaku' },
+  { number: 3 as const, href: '/laboratorio/estilo-3/', label: '3 · Pastel Ribbon Dream' },
+  { number: 4 as const, href: '/laboratorio/estilo-4/', label: '4 · Moonlit Couture' },
+];
+---
+
+<nav class="lab-bar" aria-label="Laboratorio de estilos">
+  <span>Laboratorio de estilos</span>
+  {styles.map((style) => (
+    <a href={style.href} aria-current={active === style.number ? 'page' : undefined}>{style.label}</a>
+  ))}
+  <a href="/">Volver a la portada</a>
+</nav>

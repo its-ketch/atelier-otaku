@@ -1,0 +1,43 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import CollectionView from '../../../../components/CollectionView.astro';
+import { getSnapshot } from '../../../../lib/snapshot.ts';
+import { filterProducts } from '../../../../lib/catalog.ts';
+import { STATUS_VIEWS } from '../../../../lib/site.ts';
+
+export const getStaticPaths = (async () => {
+  const snapshot = await getSnapshot();
+  return snapshot.categories.flatMap((category) =>
+    STATUS_VIEWS.map((view) => ({
+      params: { categoria: category.slug, estado: view.slug },
+      props: {
+        categoryName: category.name,
+        statusLabel: view.label,
+      },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+const { categoria, estado } = Astro.params;
+const { categoryName, statusLabel } = Astro.props;
+const snapshot = await getSnapshot();
+const products = filterProducts(snapshot, { categorySlug: categoria, estado });
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title={`${categoryName} · ${statusLabel} · Colección`}
+  description={`Piezas de ${categoryName.toLowerCase()} en estado ${statusLabel.toLowerCase()} de Atelier Otaku.`}
+  canonicalPath="/coleccion/"
+  robots="noindex, follow"
+>
+  <CollectionView
+    snapshot={snapshot}
+    products={products}
+    title={`${categoryName} · ${statusLabel}`}
+    intro={`Piezas de ${categoryName.toLowerCase()} en estado «${statusLabel.toLowerCase()}».`}
+    categorySlug={categoria}
+    estado={estado}
+  />
+</BaseLayout>

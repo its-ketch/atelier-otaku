@@ -1,0 +1,29 @@
+{
+  "name": "@atelier/admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 8787",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 8787",
+    "typecheck": "tsc -p tsconfig.client.json && tsc -p tsconfig.worker.json"
+  },
+  "dependencies": {
+    "@atelier/shared": "workspace:*",
+    "hono": "5.0.3",
+    "jose": "6.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.3",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.4"
+  }
+}

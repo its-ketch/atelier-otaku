@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSnapshot } from '../lib/snapshot.ts';
+import { imageDimensions, imageSrcset, imageUrl } from '../lib/media.ts';
+
+const snapshot = await getSnapshot();
+const { content } = snapshot;
+const aboutImage = content.about.imageId
+  ? snapshot.contentImages.find((image) => image.id === content.about.imageId)
+  : undefined;
+const paragraphs = content.about.body.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title="Sobre mí"
+  description="Conoce Atelier Otaku: piezas hechas a mano en Madrid, materiales, proceso y cuidados."
+  canonicalPath="/sobre-mi/"
+  ogImage={aboutImage ? imageUrl(aboutImage, 960) : undefined}
+>
+  <div class="container">
+    <header class="page-hero">
+      <p class="eyebrow">El taller</p>
+      <h1>{content.about.title}</h1>
+      <p class="lead">Piezas pequeñas, únicas y hechas con calma en Madrid. Así nace cada creación de Atelier Otaku.</p>
+    </header>
+
+    <section class="about-layout" aria-label="Biografía y taller">
+      <div class="prose">
+        {paragraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/coleccion/">Ver la colección</a>
+          <a class="btn btn-secondary" href="/encargos/">Pedir un encargo</a>
+        </div>
+      </div>
+      {
+        aboutImage ? (
+          <figure class="about-image">
+            <img
+              src={imageUrl(aboutImage)}
+              srcset={imageSrcset(aboutImage)}
+              sizes="(max-width: 859px) 92vw, 40vw"
+              width={imageDimensions(aboutImage).width}
+              height={imageDimensions(aboutImage).height}
+              alt={aboutImage.altText}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </figure>
+        ) : null
+      }
+    </section>
+  </div>
+
+  <section class="section" aria-labelledby="proceso-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Cómo trabajo</p>
+          <h2 id="proceso-title">Hecho a mano, pieza a pieza</h2>
+        </div>
+      </div>
+      <div class="process-cards">
+        <article class="process-card">
+          <h3>Diseño y montaje</h3>
+          <p>Cada pieza se piensa, se monta y se revisa a mano. No hay producción en serie: las pequeñas variaciones son parte del encanto de lo artesanal.</p>
+        </article>
+        <article class="process-card">
+          <h3>Materiales</h3>
+          <p>Trabajo con resina, cuentas de vidrio, acero inoxidable y latón ligero. En cada ficha indico los materiales concretos de esa pieza.</p>
+        </article>
+        <article class="process-card">
+          <h3>Cuidados</h3>
+          <p>Evita el agua, los perfumes y los golpes fuertes. Guarda tus piezas en un lugar seco y limpia las partes metálicas con un paño suave.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .process-cards {
+    display: grid;
+    gap: 16px;
+  }
+
+  .process-card {
+    display: grid;
+    gap: 8px;
+    padding: 22px;
+    background: linear-gradient(180deg, #fffdf6, #fff7e2);
+    border: 1.5px solid rgb(243 207 76 / 75%);
+    border-radius: 20px;
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 90%) inset,
+      0 8px 0 rgb(5 5 63 / 8%),
+      0 14px 28px rgb(5 5 63 / 10%);
+  }
+
+  .process-card h3 {
+    font-size: 1.3rem;
+  }
+
+  .process-card p {
+    color: var(--muted);
+  }
+
+  @media (min-width: 760px) {
+    .process-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+</style>

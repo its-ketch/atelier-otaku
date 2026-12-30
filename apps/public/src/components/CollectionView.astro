@@ -1,0 +1,87 @@
+---
+import type { SiteSnapshot, SnapshotProduct } from '@atelier/shared';
+import ProductCard from './ProductCard.astro';
+import { filterHref } from '../lib/catalog.ts';
+import { STATUS_VIEWS } from '../lib/site.ts';
+
+interface Props {
+  snapshot: SiteSnapshot;
+  products: SnapshotProduct[];
+  title: string;
+  intro?: string;
+  categorySlug?: string;
+  estado?: string;
+}
+
+const { snapshot, products, title, intro, categorySlug, estado } = Astro.props;
+const categories = [...snapshot.categories].sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
+const hasFilters = Boolean(categorySlug || estado);
+const emptyTitle = hasFilters ? 'No hay piezas con este filtro' : 'Todavía no hay piezas publicadas';
+const emptyText = hasFilters
+  ? 'Prueba con otra categoría o estado, o vuelve a ver la colección completa.'
+  : 'Vuelve pronto: las nuevas creaciones aparecerán aquí.';
+---
+
+<div class="container">
+  <div class="page-hero">
+    <p class="eyebrow">Colección</p>
+    <h1>{title}</h1>
+    <p class="lead">
+      {intro ?? 'Piezas únicas hechas a mano. Las vendidas se muestran en gris para conservar el recuerdo de cada creación.'}
+    </p>
+  </div>
+
+  <div class="filters-bar">
+    <div class="filter-group">
+      <span class="filter-label">Categoría</span>
+      <div class="chips" role="list">
+        <a
+          class="chip"
+          href={filterHref({ estado })}
+          aria-current={!categorySlug ? 'page' : undefined}
+        >Todas</a>
+        {categories.map((category) => (
+          <a
+            class="chip"
+            href={filterHref({ categorySlug: category.slug, estado })}
+            aria-current={categorySlug === category.slug ? 'page' : undefined}
+          >{category.name}</a>
+        ))}
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Estado</span>
+      <div class="chips" role="list">
+        <a
+          class="chip"
+          href={filterHref({ categorySlug })}
+          aria-current={!estado ? 'page' : undefined}
+        >Todas</a>
+        {STATUS_VIEWS.map((view) => (
+          <a
+            class="chip"
+            href={filterHref({ categorySlug, estado: view.slug })}
+            aria-current={estado === view.slug ? 'page' : undefined}
+          >{view.label}</a>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <p class="muted small" role="status">{products.length} {products.length === 1 ? 'pieza' : 'piezas'}</p>
+
+  {
+    products.length > 0 ? (
+      <div class="product-grid collection-grid">
+        {products.map((product) => (
+          <ProductCard snapshot={snapshot} product={product} />
+        ))}
+      </div>
+    ) : (
+      <div class="empty-state collection-empty">
+        <h2>{emptyTitle}</h2>
+        <p>{emptyText}</p>
+      </div>
+    )
+  }
+</div>

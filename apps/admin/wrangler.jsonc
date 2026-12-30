@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "atelier-admin",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "upload_source_maps": false,
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/dev/*"]
+  },
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "atelier-otaku",
+      "database_id": "00000000-0000-4000-8000-000000000001",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_PUBLIC",
+      "bucket_name": "atelier-otaku-media-public"
+    },
+    {
+      "binding": "MEDIA_PRIVATE",
+      "bucket_name": "atelier-otaku-media-private"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "development",
+    "ADMIN_EMAILS": "dev@localhost",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "RESEND_FROM_EMAIL": "hola@localhost",
+    "COMMISSION_NOTIFICATION_EMAIL": "dev@localhost"
+  }
+}

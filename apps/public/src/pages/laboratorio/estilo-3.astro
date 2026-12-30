@@ -1,0 +1,657 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LabNav from '../../components/LabNav.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import { getSnapshot } from '../../lib/snapshot.ts';
+import { categoryCounts, homeFeaturedProducts, selectHeroVisual } from '../../lib/catalog.ts';
+import { imageDimensions, imageSrcset, imageUrl } from '../../lib/media.ts';
+
+const snapshot = await getSnapshot();
+const featured = homeFeaturedProducts(snapshot);
+const hero = selectHeroVisual(snapshot);
+const counts = categoryCounts(snapshot);
+const categories = [...snapshot.categories].sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
+const { content } = snapshot;
+const socials = content.socialLinks;
+const aboutImage = content.about.imageId
+  ? snapshot.contentImages.find((image) => image.id === content.about.imageId)
+  : undefined;
+const socialsRow = [
+  socials.instagram ? { href: socials.instagram, label: 'Instagram', icon: 'instagram' as const } : null,
+  socials.wallapop ? { href: socials.wallapop, label: 'Wallapop', icon: 'wallapop' as const } : null,
+  socials.tiktok ? { href: socials.tiktok, label: 'TikTok', icon: 'tiktok' as const } : null,
+  socials.x ? { href: socials.x, label: 'X', icon: 'x' as const } : null,
+  socials.email ? { href: `mailto:${socials.email}`, label: 'Email', icon: 'mail' as const } : null,
+].filter((item): item is NonNullable<typeof item> => item !== null);
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title="Pastel Ribbon Dream"
+  description={`${content.hero.title}. ${content.hero.subtitle}`}
+  robots="noindex, nofollow"
+  ogImage={hero ? imageUrl(hero, 960) : undefined}
+>
+  <div class="home home-pastel">
+    <LabNav active={3} />
+
+    <section class="pastel-hero">
+      <div class="pastel-blob pastel-blob-one" aria-hidden="true"></div>
+      <div class="pastel-blob pastel-blob-two" aria-hidden="true"></div>
+      <div class="container pastel-hero-grid">
+        <div class="pastel-copy">
+          <p class="pastel-kicker">
+            <svg viewBox="0 0 40 24" fill="none" aria-hidden="true">
+              <path d="M20 12c-5-8-16-8-16 0s11 8 16 0Zm0 0c5-8 16-8 16 0s-11 8-16 0Z" fill="#fbde22" stroke="#00007e" stroke-width="1.6" />
+              <circle cx="20" cy="12" r="3" fill="#00007e" />
+            </svg>
+            Hecho a mano con mucho cariño
+          </p>
+          <h1>{content.hero.title}</h1>
+          <p class="pastel-sub">{content.hero.subtitle}</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="/coleccion/">Ver la colección</a>
+            <a class="btn pastel-btn-outline" href="/encargos/">Encargos</a>
+          </div>
+          <div class="pastel-stickers" aria-hidden="true">
+            <span>✦ Piezas únicas</span>
+            <span>♡ Hecho en Madrid</span>
+            <span>✧ Con magia</span>
+          </div>
+        </div>
+
+        {
+          hero ? (
+            <figure class="pastel-portrait">
+              <svg class="pastel-portrait-ribbon" viewBox="0 0 320 90" fill="none" aria-hidden="true">
+                <path d="M12 52c54-42 112-42 148 0 36-42 94-42 148 0" stroke="#fbde22" stroke-width="12" stroke-linecap="round" />
+                <path d="M12 52c54-42 112-42 148 0 36-42 94-42 148 0" stroke="#fff3a6" stroke-width="4" stroke-linecap="round" />
+                <path d="M140 54c-16-16-36-14-36 2s20 18 36-2Zm40 0c16-16 36-14 36 2s-20 18-36-2Z" fill="#fbde22" stroke="#00007e" stroke-width="2.5" />
+                <circle cx="160" cy="56" r="9" fill="#fbde22" stroke="#00007e" stroke-width="2.5" />
+              </svg>
+              <div class="pastel-portrait-frame">
+                <img
+                  src={imageUrl(hero)}
+                  srcset={imageSrcset(hero)}
+                  sizes="(max-width: 859px) 86vw, 42vw"
+                  width={imageDimensions(hero).width}
+                  height={imageDimensions(hero).height}
+                  alt={hero.altText}
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </div>
+              <span class="pastel-doodle pastel-doodle-star" aria-hidden="true">✦</span>
+              <span class="pastel-doodle pastel-doodle-heart" aria-hidden="true">♡</span>
+              <span class="pastel-doodle pastel-doodle-spark" aria-hidden="true">✧</span>
+            </figure>
+          ) : null
+        }
+      </div>
+      <svg class="pastel-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 44c180-46 360 42 600 10s420-58 840 6v22H0Z" fill="#fffdf8" />
+      </svg>
+    </section>
+
+    <section class="section pastel-featured" aria-labelledby="pastel-destacados">
+      <div class="container">
+        <div class="pastel-head">
+          <span class="pastel-label">Selección del taller</span>
+          <h2 id="pastel-destacados">Destacados</h2>
+          <p>Pequeños tesoros hechos a mano para alegrar el día.</p>
+        </div>
+        {
+          featured.length > 0 ? (
+            <div class="product-grid pastel-grid">
+              {featured.map((product, index) => (
+                <ProductCard snapshot={snapshot} product={product} eager={index < 2} />
+              ))}
+            </div>
+          ) : (
+            <div class="empty-state">
+              <h2>Muy pronto</h2>
+              <p>Estamos preparando las primeras piezas de la colección.</p>
+            </div>
+          )
+        }
+        <div class="pastel-center">
+          <a class="btn pastel-btn-outline" href="/coleccion/">Ver toda la colección</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section pastel-categories" aria-labelledby="pastel-categorias">
+      <div class="container">
+        <div class="pastel-head">
+          <span class="pastel-label">Elige tu favorito</span>
+          <h2 id="pastel-categorias">Explora por categoría</h2>
+        </div>
+        <div class="category-grid">
+          {categories.map((category) => (
+            <a class="pastel-category" href={`/coleccion/categoria/${category.slug}/`}>
+              <span class="pastel-category-icon" aria-hidden="true">✦</span>
+              <strong>{category.name}</strong>
+              <span>{counts.get(category.id) ?? 0} {((counts.get(category.id) ?? 0) === 1) ? 'pieza' : 'piezas'}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {
+      content.about ? (
+        <section class="section pastel-about" aria-labelledby="pastel-sobre">
+          <div class="container">
+            <div class="pastel-about-card">
+              <div class="pastel-about-copy">
+                <span class="pastel-label">Detrás del atelier</span>
+                <h2 id="pastel-sobre">{content.about.title}</h2>
+                <p>{content.about.body.split('\n')[0]}</p>
+                <p>{content.about.body.split('\n')[1] ?? ''}</p>
+                <a class="btn pastel-btn-outline" href="/sobre-mi/">Conoce el taller</a>
+              </div>
+              {
+                aboutImage ? (
+                  <figure class="pastel-about-image">
+                    <svg class="pastel-about-bow" viewBox="0 0 100 60" fill="none" aria-hidden="true">
+                      <path d="M50 30C36 8 8 10 8 30s28 22 42 0Zm0 0c14-22 42-20 42 0S64 52 50 30Z" fill="#ffe4ee" stroke="#00007e" stroke-width="2.5" />
+                      <circle cx="50" cy="30" r="8" fill="#fbde22" stroke="#00007e" stroke-width="2.5" />
+                    </svg>
+                    <img
+                      src={imageUrl(aboutImage)}
+                      srcset={imageSrcset(aboutImage)}
+                      sizes="(max-width: 859px) 88vw, 38vw"
+                      width={imageDimensions(aboutImage).width}
+                      height={imageDimensions(aboutImage).height}
+                      alt={aboutImage.altText}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </figure>
+                ) : null
+              }
+            </div>
+          </div>
+        </section>
+      ) : null
+    }
+
+    <section class="section pastel-commission-section" aria-labelledby="pastel-encargos">
+      <div class="container">
+        <div class="pastel-commission">
+          <span class="pastel-label">Hecho para ti</span>
+          <h2 id="pastel-encargos">¿Tienes una idea entre manos?</h2>
+          <p>{content.commission.intro}</p>
+          <div class="cta-row pastel-commission-ctas">
+            <a class="btn btn-primary" href="/encargos/">Pedir un encargo</a>
+            {socials.instagramDmUrl ? (
+              <a class="btn pastel-btn-outline" href={socials.instagramDmUrl} target="_blank" rel="noopener noreferrer">
+                Escribir por Instagram
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section pastel-socials" aria-labelledby="pastel-redes">
+      <div class="container">
+        <div class="pastel-head">
+          <span class="pastel-label">Sígueme la pista</span>
+          <h2 id="pastel-redes">Encuéntrame en redes</h2>
+        </div>
+        <div class="social-row pastel-social-row">
+          {socialsRow.map((item) => (
+            <a
+              class="social-pill pastel-social-pill"
+              href={item.href}
+              target={item.icon === 'mail' ? undefined : '_blank'}
+              rel={item.icon === 'mail' ? undefined : 'noopener noreferrer'}
+            >
+              <Icon name={item.icon} />
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .home-pastel {
+    background: #fffdf8;
+  }
+
+  .home-pastel :global(h1),
+  .home-pastel :global(h2) {
+    font-family: 'Baloo 2', 'Outfit', system-ui, sans-serif;
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .pastel-hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 12% 18%, #ffe4ee 0%, transparent 42%),
+      radial-gradient(circle at 88% 24%, #e9e4ff 0%, transparent 42%),
+      linear-gradient(160deg, #fff7e0, #fff1f6 48%, #efeaff);
+    padding-block: clamp(40px, 7vw, 80px) clamp(76px, 9vw, 110px);
+  }
+
+  .pastel-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(6px);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .pastel-blob-one {
+    width: 300px;
+    height: 300px;
+    background: #ffe4ee;
+    top: -120px;
+    left: -80px;
+  }
+
+  .pastel-blob-two {
+    width: 360px;
+    height: 360px;
+    background: #e9e4ff;
+    bottom: -160px;
+    right: -100px;
+  }
+
+  .pastel-hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 36px;
+    align-items: center;
+  }
+
+  .pastel-copy {
+    display: grid;
+    gap: 16px;
+  }
+
+  .pastel-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 0.92rem;
+  }
+
+  .pastel-kicker svg {
+    width: 34px;
+    height: 22px;
+  }
+
+  .pastel-copy h1 {
+    font-size: clamp(2.4rem, 7vw, 4.4rem);
+    color: var(--navy);
+    text-wrap: balance;
+  }
+
+  .pastel-sub {
+    color: var(--ink);
+    font-size: clamp(1.04rem, 2.4vw, 1.2rem);
+    max-width: 54ch;
+  }
+
+  .pastel-btn-outline {
+    background: #fff;
+    border-color: var(--navy);
+    color: var(--navy);
+    box-shadow: 0 6px 0 rgb(0 0 126 / 12%);
+  }
+
+  .pastel-btn-outline:hover {
+    background: var(--lavender);
+  }
+
+  .pastel-stickers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .pastel-stickers span {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1.5px dashed var(--navy);
+    color: var(--navy);
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .pastel-portrait {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 420px);
+    display: grid;
+    gap: 6px;
+  }
+
+  .pastel-portrait-frame {
+    position: relative;
+    z-index: 1;
+    padding: 12px;
+    background: #fff;
+    border-radius: 48% 52% 46% 54% / 42% 44% 56% 58%;
+    box-shadow:
+      0 22px 46px rgb(0 0 126 / 14%),
+      0 0 0 6px #ffe4ee;
+  }
+
+  .pastel-portrait-frame img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 48% 52% 46% 54% / 42% 44% 56% 58%;
+  }
+
+  .pastel-portrait-ribbon {
+    position: absolute;
+    z-index: 2;
+    width: 56%;
+    left: 50%;
+    top: -26px;
+    transform: translateX(-50%) rotate(-3deg);
+  }
+
+  .pastel-doodle {
+    position: absolute;
+    color: var(--navy);
+    font-size: 2rem;
+    z-index: 2;
+  }
+
+  .pastel-doodle-star {
+    top: 14%;
+    right: -10px;
+    color: #e7b400;
+    font-size: 2.4rem;
+  }
+
+  .pastel-doodle-heart {
+    bottom: 10%;
+    left: -14px;
+    color: #db2777;
+  }
+
+  .pastel-doodle-spark {
+    top: 46%;
+    left: -26px;
+    color: var(--navy);
+  }
+
+  .pastel-wave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 64px;
+    z-index: 2;
+  }
+
+  .pastel-head {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 8px;
+    margin-bottom: 30px;
+  }
+
+  .pastel-head h2 {
+    font-size: clamp(1.9rem, 4.8vw, 2.9rem);
+  }
+
+  .pastel-head p {
+    color: var(--muted);
+  }
+
+  .pastel-label {
+    display: inline-flex;
+    width: fit-content;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--yellow-soft);
+    color: var(--navy);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .pastel-featured {
+    background: #fffdf8;
+    padding-top: 20px;
+  }
+
+  .pastel-featured :global(.product-card) {
+    border-radius: 28px;
+    border: 2px solid #fff;
+    background: #fff;
+    box-shadow:
+      0 16px 34px rgb(0 0 126 / 10%),
+      0 0 0 2px #f3e8fb;
+  }
+
+  .pastel-featured :global(.product-card:hover) {
+    transform: translateY(-5px) rotate(-0.8deg);
+  }
+
+  .pastel-featured :global(.product-cover) {
+    border-radius: 24px 24px 0 0;
+  }
+
+  .pastel-featured :global(.product-card-badge) {
+    border-radius: 999px;
+    padding: 5px 12px;
+  }
+
+  .pastel-featured :global(.product-card-title) {
+    font-family: 'Baloo 2', system-ui, sans-serif;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .pastel-grid {
+    gap: 20px;
+  }
+
+  .pastel-center {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+  }
+
+  .pastel-categories {
+    background:
+      radial-gradient(circle at 86% 12%, #fff3a6 0%, transparent 26%),
+      linear-gradient(180deg, #f6f0ff, #fff2f7);
+  }
+
+  .pastel-category {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    padding: 26px 22px;
+    min-height: 148px;
+    align-content: end;
+    border-radius: 30px;
+    border: 2px solid #fff;
+    background: linear-gradient(150deg, #fff, #ffe4ee);
+    color: var(--navy);
+    text-decoration: none;
+    box-shadow: 0 14px 30px rgb(0 0 126 / 10%);
+    overflow: hidden;
+    transition: transform 160ms ease;
+  }
+
+  .pastel-category:nth-child(2) {
+    background: linear-gradient(150deg, #fff, #e9e4ff);
+  }
+
+  .pastel-category:nth-child(3) {
+    background: linear-gradient(150deg, #fff, #fff3a6);
+  }
+
+  .pastel-category:hover {
+    transform: translateY(-4px) rotate(0.8deg);
+  }
+
+  .pastel-category strong {
+    font-family: 'Baloo 2', system-ui, sans-serif;
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .pastel-category span {
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .pastel-category-icon {
+    position: absolute;
+    right: 20px;
+    top: 16px;
+    font-size: 1.7rem;
+    color: #e7b400;
+  }
+
+  .pastel-about {
+    background: #fff2f7;
+  }
+
+  .pastel-about-card {
+    display: grid;
+    gap: 30px;
+    align-items: center;
+    padding: clamp(22px, 4.5vw, 42px);
+    background: #fff;
+    border-radius: 36px;
+    border: 2px dashed #f3c4d8;
+    box-shadow: 0 18px 40px rgb(0 0 126 / 9%);
+  }
+
+  .pastel-about-copy {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+
+  .pastel-about-copy p {
+    color: var(--ink);
+    max-width: 58ch;
+  }
+
+  .pastel-about-image {
+    position: relative;
+    border-radius: 32px;
+    overflow: visible;
+    transform: rotate(1.5deg);
+  }
+
+  .pastel-about-image img {
+    width: 100%;
+    height: auto;
+    border-radius: 32px;
+    border: 6px solid #fff;
+    box-shadow: 0 0 0 3px #e9e4ff, 0 18px 38px rgb(0 0 126 / 14%);
+  }
+
+  .pastel-about-bow {
+    position: absolute;
+    width: 86px;
+    right: -22px;
+    top: -28px;
+    z-index: 2;
+    transform: rotate(8deg);
+  }
+
+  .pastel-commission-section {
+    background: #fff2f7;
+    padding-top: 0;
+  }
+
+  .pastel-commission {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 44px);
+    border-radius: 40px;
+    background:
+      radial-gradient(circle at 10% 18%, #fff3a6 0%, transparent 30%),
+      radial-gradient(circle at 90% 82%, #e9e4ff 0%, transparent 34%),
+      #fff;
+    border: 2px solid #f3c4d8;
+    box-shadow: 0 18px 40px rgb(0 0 126 / 10%);
+  }
+
+  .pastel-commission h2 {
+    font-size: clamp(1.9rem, 4.6vw, 2.8rem);
+    max-width: 20ch;
+  }
+
+  .pastel-commission p:not(.pastel-label) {
+    color: var(--muted);
+    max-width: 56ch;
+  }
+
+  .pastel-commission-ctas {
+    justify-content: center;
+    margin-top: 6px;
+  }
+
+  .pastel-socials {
+    background: #fffdf8;
+    padding-top: 0;
+  }
+
+  .pastel-social-row {
+    justify-content: center;
+  }
+
+  .pastel-social-pill {
+    background: #fff;
+    border: 2px solid #f3c4d8;
+    box-shadow: 0 6px 0 rgb(0 0 126 / 8%);
+  }
+
+  .pastel-social-pill:nth-child(even) {
+    border-color: #d8cffb;
+  }
+
+  .pastel-social-pill:hover {
+    background: var(--yellow-soft);
+    border-color: var(--yellow);
+  }
+
+  @media (min-width: 860px) {
+    .pastel-hero-grid {
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: 50px;
+    }
+
+    .pastel-about-card {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 50px;
+    }
+  }
+</style>

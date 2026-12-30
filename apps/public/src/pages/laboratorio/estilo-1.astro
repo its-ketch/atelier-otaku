@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomeMahou from '../../components/HomeMahou.astro';
+import { getSnapshot } from '../../lib/snapshot.ts';
+import { selectHeroVisual } from '../../lib/catalog.ts';
+import { imageUrl } from '../../lib/media.ts';
+
+const snapshot = await getSnapshot();
+const hero = selectHeroVisual(snapshot);
+const { content } = snapshot;
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title="Mahou Star Atelier"
+  description={`${content.hero.title}. ${content.hero.subtitle}`}
+  robots="noindex, nofollow"
+  ogImage={hero ? imageUrl(hero, 960) : undefined}
+>
+  <HomeMahou snapshot={snapshot} showLabNav />
+</BaseLayout>

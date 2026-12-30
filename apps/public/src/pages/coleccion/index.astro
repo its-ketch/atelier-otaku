@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CollectionView from '../../components/CollectionView.astro';
+import { getSnapshot } from '../../lib/snapshot.ts';
+import { filterProducts } from '../../lib/catalog.ts';
+
+const snapshot = await getSnapshot();
+const products = filterProducts(snapshot, {});
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title="Colección"
+  description="Todas las piezas de Atelier Otaku: pendientes, llaveros y otros tesoros hechos a mano en Madrid."
+  canonicalPath="/coleccion/"
+>
+  <CollectionView snapshot={snapshot} products={products} title="Colección" />
+</BaseLayout>

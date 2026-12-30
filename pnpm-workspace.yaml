@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - packages/*
+
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+strictDepBuilds: true
+allowBuilds:
+  esbuild: true
+  workerd: true
+overrides:
+  css-select: 7.0.0
+  css-what: 8.1.0

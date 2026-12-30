@@ -1,0 +1,48 @@
+---
+import { formatPriceCents, type SiteSnapshot, type SnapshotProduct } from '@atelier/shared';
+import { categoryById, coverImage } from '../lib/catalog.ts';
+import { imageDimensions, imageSrcset, imageUrl } from '../lib/media.ts';
+import { AVAILABILITY_LABELS } from '../lib/site.ts';
+
+interface Props {
+  snapshot: SiteSnapshot;
+  product: SnapshotProduct;
+  eager?: boolean;
+  sizes?: string;
+}
+
+const { snapshot, product, eager = false, sizes = '(max-width: 639px) 46vw, (max-width: 1023px) 31vw, 260px' } = Astro.props;
+const image = coverImage(product);
+const category = categoryById(snapshot, product.categoryId);
+const isSold = product.availability === 'sold';
+const href = `/coleccion/${product.slug}/`;
+const alt = image?.altText || product.title;
+---
+
+<a class:list={['product-card', { 'is-sold': isSold }]} href={href}>
+  <div class="product-cover">
+    <span class:list={['product-card-badge', 'badge', `badge-${product.availability}`]}>
+      {AVAILABILITY_LABELS[product.availability]}
+    </span>
+    {
+      image ? (
+        <img
+          src={imageUrl(image)}
+          srcset={imageSrcset(image)}
+          sizes={sizes}
+          width={imageDimensions(image).width}
+          height={imageDimensions(image).height}
+          alt={alt}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchpriority={eager ? 'high' : 'auto'}
+        />
+      ) : null
+    }
+  </div>
+  <div class="product-card-body">
+    <h3 class="product-card-title">{product.title}</h3>
+    <p class="product-card-meta">{category?.name ?? 'Atelier Otaku'}</p>
+    <p class="product-card-price">{formatPriceCents(product.priceCents)}</p>
+  </div>
+</a>

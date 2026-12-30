@@ -1,0 +1,24 @@
+{
+  "name": "@atelier/public",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "astro dev --host 127.0.0.1 --port 4321",
+    "dev:api": "wrangler dev --config wrangler.dev.jsonc --ip 127.0.0.1 --port 8788 --inspector-port 0 --persist-to ../../.wrangler/state",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4321",
+    "typecheck": "astro check && tsc -p tsconfig.worker.json"
+  },
+  "dependencies": {
+    "@atelier/shared": "workspace:*",
+    "astro": "7.5.2",
+    "hono": "5.0.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3"
+  }
+}

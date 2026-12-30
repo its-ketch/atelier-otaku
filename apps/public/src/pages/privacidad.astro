@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSnapshot } from '../lib/snapshot.ts';
+
+const snapshot = await getSnapshot();
+const email = snapshot.content.socialLinks.email ?? 'hola@atelierotaku.es';
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title="Política de privacidad"
+  description="Información sobre el tratamiento de datos personales en Atelier Otaku."
+  canonicalPath="/privacidad/"
+>
+  <div class="container">
+    <header class="page-hero">
+      <p class="eyebrow">Información legal</p>
+      <h1>Política de privacidad</h1>
+      <p class="lead">Cómo tratamos los datos que nos envías a través del formulario de encargos.</p>
+    </header>
+
+    <div class="prose legal-prose">
+      <p class="legal-draft">
+        Borrador de trabajo pendiente de revisión legal antes del lanzamiento. Los datos entre corchetes deben completarse.
+      </p>
+
+      <h2>1. Responsable del tratamiento</h2>
+      <ul>
+        <li><strong>Titular:</strong> [Nombre y apellidos del titular o denominación]</li>
+        <li><strong>NIF:</strong> [NIF pendiente]</li>
+        <li><strong>Domicilio profesional:</strong> [Dirección profesional pendiente], Madrid, España</li>
+        <li><strong>Correo de contacto:</strong> <a href={`mailto:${email}`}>{email}</a></li>
+      </ul>
+
+      <h2>2. Qué datos recogemos y para qué</h2>
+      <p>En esta web solo se recogen datos personales cuando envías el formulario de encargos. La finalidad es responder a tu solicitud, valorar el encargo y, si decides seguir adelante, mantener la comunicación necesaria para prepararlo.</p>
+      <p>Los datos que podemos tratar son:</p>
+      <ul>
+        <li>Nombre que indicas para dirigirnos a ti.</li>
+        <li>Email o usuario de Instagram como medio de contacto.</li>
+        <li>Descripción de tu idea y, si lo indicas, presupuesto orientativo.</li>
+        <li>Imagen de referencia opcional, si decides adjuntarla.</li>
+        <li>Fecha y hora del consentimiento y metadatos técnicos estrictamente necesarios para prevenir abusos.</li>
+      </ul>
+      <p>No recogemos teléfonos, direcciones postales ni datos de pago a través de esta web. Las compras se realizan en Wallapop y se rigen por sus propias condiciones y política de privacidad.</p>
+
+      <h2>3. Base jurídica</h2>
+      <p>El tratamiento se basa en tu consentimiento expreso al marcar la casilla del formulario (artículo 6.1.a del Reglamento General de Protección de Datos) y en la aplicación de medidas precontractuales a tu solicitud (artículo 6.1.b). Puedes retirar tu consentimiento en cualquier momento sin que ello afecte a la licitud del tratamiento previo.</p>
+
+      <h2>4. Cuánto tiempo conservamos los datos</h2>
+      <p>Las solicitudes y sus imágenes de referencia se conservan durante un máximo de doce meses desde el último contacto, salvo que exista un encargo en curso o una obligación legal que exija conservarlos más tiempo. Puedes pedir su eliminación antes de ese plazo.</p>
+
+      <h2>5. Destinatarios y encargados del tratamiento</h2>
+      <p>Para prestar el servicio utilizamos proveedores tecnológicos que actúan como encargados del tratamiento:</p>
+      <ul>
+        <li><strong>Cloudflare, Inc.</strong>: alojamiento de la web, base de datos, almacenamiento de imágenes, verificación anti-spam (Turnstile) y control de acceso al panel de administración.</li>
+        <li><strong>Resend</strong>: envío del correo de aviso cuando se recibe una solicitud de encargo.</li>
+      </ul>
+      <p>Estos proveedores pueden tratar datos fuera del Espacio Económico Europeo. En tal caso se aplicarán las garantías previstas en el RGPD, como las cláusulas contractuales tipo de la Comisión Europea u otros mecanismos válidos. No vendemos ni cedemos tus datos a terceros para publicidad.</p>
+
+      <h2>6. Imagen de referencia</h2>
+      <p>La imagen es opcional y se almacena en un espacio privado al que solo acceden las personas administradoras del taller. No se publica en la web. Te pedimos que no envíes imágenes con documentos de identidad, direcciones, datos de salud u otra información sensible que no sea necesaria para tu encargo.</p>
+
+      <h2>7. Tus derechos</h2>
+      <p>Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, portabilidad y limitación del tratamiento escribiendo a <a href={`mailto:${email}`}>{email}</a> e indicando qué derecho quieres ejercer. Podemos pedirte información razonable para verificar tu identidad sin recabar más datos de los necesarios.</p>
+      <p>Si consideras que no hemos atendido correctamente tu solicitud, puedes presentar una reclamación ante la Agencia Española de Protección de Datos (AEPD), www.aepd.es, o ante la autoridad de control competente.</p>
+
+      <h2>8. Cookies y medición</h2>
+      <p>La web pública no utiliza cookies de analítica, publicidad ni seguimiento. No se carga ninguna herramienta de medición de audiencia. La cookie de sesión de Cloudflare Access solo se usa en el panel privado de administración, no en el sitio público.</p>
+
+      <h2>9. Seguridad</h2>
+      <p>Aplicamos medidas técnicas y organizativas proporcionadas al riesgo, como el acceso restringido al panel, la validación de datos, el almacenamiento privado de las imágenes de referencia y la limitación de los datos recogidos a lo estrictamente necesario.</p>
+
+      <h2>10. Cambios en esta política</h2>
+      <p>Podemos actualizar esta política para reflejar cambios en el servicio o en la normativa aplicable. La versión vigente será siempre la publicada en esta página.</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-prose {
+    padding-bottom: 24px;
+  }
+
+  .legal-draft {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--warning-bg);
+    color: var(--warning);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+</style>

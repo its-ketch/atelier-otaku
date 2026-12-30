@@ -1,0 +1,388 @@
+{
+  "categories": [
+    {
+      "id": "b1000001-0000-4000-8000-000000000001",
+      "slug": "pendientes",
+      "name": "Pendientes",
+      "position": 0
+    },
+    {
+      "id": "b1000002-0000-4000-8000-000000000002",
+      "slug": "llaveros",
+      "name": "Llaveros",
+      "position": 1
+    },
+    {
+      "id": "b1000003-0000-4000-8000-000000000003",
+      "slug": "otros",
+      "name": "Otros",
+      "position": 2
+    }
+  ],
+  "products": [
+    {
+      "id": "c1000001-0000-4000-8000-000000000001",
+      "slug": "pendientes-luna-de-medianoche",
+      "title": "Pendientes Luna de Medianoche",
+      "description": "Pendientes artesanales con luna creciente en tonos azul noche y destellos dorados. Cada pieza está montada a mano sobre latón ligero, ideal para llevar un pedacito de cielo a cualquier look.\n\nPieza única: solo hay una unidad disponible.",
+      "priceCents": 1400,
+      "categorySlug": "pendientes",
+      "status": "published",
+      "availability": "available",
+      "isFeatured": true,
+      "wallapopUrl": "https://es.wallapop.com/item/pendientes-luna-de-medianoche",
+      "instagramUrl": null,
+      "materials": "Cuentas de vidrio, latón bañado en plata y resina",
+      "dimensions": "Aprox. 4,5 cm de largo",
+      "care": "Evita el contacto con agua, perfume y productos de limpieza. Guarda los pendientes en su bolsita.",
+      "publishedAt": "2026-12-10T10:00:00.000Z",
+      "soldAt": null,
+      "createdAt": "2026-12-01T10:00:00.000Z",
+      "updatedAt": "2026-12-10T10:00:00.000Z",
+      "images": [
+        {
+          "id": "d1000001-0000-4000-8000-000000000001",
+          "altText": "Pendientes con forma de luna creciente azul noche y detalles dorados",
+          "format": "jpeg",
+          "variantWidths": [480, 960],
+          "width": 960,
+          "height": 960,
+          "position": 0
+        },
+        {
+          "id": "d1000002-0000-4000-8000-000000000002",
+          "altText": "Detalle de los Pendientes Luna de Medianoche sobre fondo crema",
+          "format": "jpeg",
+          "variantWidths": [480, 960],
+          "width": 960,
+          "height": 960,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "id": "c1000002-0000-4000-8000-000000000002",
+      "slug": "pendientes-estrella-fugaz",
+      "title": "Pendientes Estrella Fugaz",
+      "description": "Estrellas amarillas con un toque brillante que iluminan el rostro. Ligeros, cómodos y con cierre de acero inoxidable.\n\nHechos a mano en Madrid, sin dos piezas exactamente iguales.",
+      "priceCents": 1200,
+      "categorySlug": "pendientes",
+      "status": "published",
+      "availability": "available",
+      "isFeatured": true,
+      "wallapopUrl": "https://es.wallapop.com/item/pendientes-estrella-fugaz",
+      "instagramUrl": null,
+      "materials": "Resina, acero inoxidable y pigmento nacarado",
+      "dimensions": "Aprox. 3,8 cm de largo",
+      "care": "Limpia con un paño suave y seco. No sumergir en agua.",
+      "publishedAt": "2026-12-12T10:00:00.000Z",
+      "soldAt": null,
+      "createdAt": "2026-12-02T10:00:00.000Z",
+      "updatedAt": "2026-12-12T10:00:00.000Z",
+      "images": [
+        {
+          "id": "d1000003-0000-4000-8000-000000000003",
+          "altText": "Pendientes de estrella amarilla con brillo nacarado",
+          "format": "jpeg",
+          "variantWidths": [480, 960],
+          "width": 960,
+          "height": 960,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "c1000003-0000-4000-8000-000000000003",
+      "slug": "llavero-gatito-galactico",
+      "title": "Llavero Gatito Galáctico",
+      "description": "Un gatito curioso asomado a una galaxia en miniatura. Perfecto para personalizar mochilas, bolsos o llevar las llaves con un poco de magia.\n\nIncluye anilla metálica resistente.",
+      "priceCents": 900,
+      "categorySlug": "llaveros",
+      "status": "published",
+      "availability": "available",
+      "isFeatured": true,
+      "wallapopUrl": "https://es.wallapop.com/item/llavero-gatito-galactico",
+      "instagramUrl": null,
+      "materials": "Resina, acero inoxidable y purpurina cosmética",
+      "dimensions": "Aprox. 5 cm de alto",
+      "care": "Evitar golpes fuertes y fuentes de calor directo.",
+      "publishedAt": "2026-12-14T10:00:00.000Z",
+      "soldAt": null,
+      "createdAt": "2026-12-03T10:00:00.000Z",
+      "updatedAt": "2026-12-14T10:00:00.000Z",
+      "images": [
+        {
+          "id": "d1000004-0000-4000-8000-000000000004",
+          "altText": "Llavero de gatito con fondo espacial azul y estrellas",
+          "format": "jpeg",
+          "variantWidths": [480, 960],
+          "width": 960,
+          "height": 960,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "c1000004-0000-4000-8000-000000000004",
+      "slug": "llavero-pocion-magica",
+      "title": "Llavero Poción Mágica",
+      "description": "Una botellita de poción con burbujas de colores, inspirada en los talleres de alquimia de los videojuegos clásicos. Ya está reservado; si te encanta la idea, pídeme uno parecido por encargo.",
+      "priceCents": 1000,
+      "categorySlug": "llaveros",
+      "status": "published",
+      "availability": "reserved",
+      "isFeatured": false,
+      "wallapopUrl": "https://es.wallapop.com/item/llavero-pocion-magica",
+      "instagramUrl": null,
+      "materials": "Resina, vidrio sintético y acero inoxidable",
+      "dimensions": "Aprox. 5,5 cm de alto",
+      "care": "No exponer al sol durante periodos largos.",
+      "publishedAt": "2026-12-09T10:00:00.000Z",
+      "soldAt": null,
+      "createdAt": "2026-11-30T10:00:00.000Z",
+      "updatedAt": "2026-12-09T10:00:00.000Z",
+      "images": [
+        {
+          "id": "d1000005-0000-4000-8000-000000000005",
+          "altText": "Llavero de botella de poción morada con burbujas brillantes",
+          "format": "jpeg",
+          "variantWidths": [480, 960],
+          "width": 960,
+          "height": 960,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "c1000005-0000-4000-8000-000000000005",
+      "slug": "pendientes-cereza-magica",
+      "title": "Pendientes Cereza Mágica",
+      "description": "Cerezas rojas con un brillo dulce y hoja verde esmaltada. Una pieza vendida que forma parte de la historia del atelier; si quieres algo similar, escríbeme por Instagram.",
+      "priceCents": 1300,
+      "categorySlug": "pendientes",
+      "status": "published",
+      "availability": "sold",
+      "isFeatured": true,
+      "wallapopUrl": "https://es.wallapop.com/item/pendientes-cereza-magica",
+      "instagramUrl": null,
+      "materials": "Resina, acero inoxidable y esmalte",
+      "dimensions": "Aprox. 3,5 cm de largo",
+      "care": "Guardar en un lugar seco y fresco.",
+      "publishedAt": "2026-11-28T10:00:00.000Z",
+      "soldAt": "2026-12-05T10:00:00.000Z",
+      "createdAt": "2026-11-20T10:00:00.000Z",
+      "updatedAt": "2026-12-05T10:00:00.000Z",
+      "images": [
+        {
+          "id": "d1000006-0000-4000-8000-000000000006",
+          "altText": "Pendientes de cereza roja con hoja verde",
+          "format": "jpeg",
+          "variantWidths": [480, 640],
+          "width": 640,
+          "height": 640,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "c1000006-0000-4000-8000-000000000006",
+      "slug": "broche-cristal-de-luna",
+      "title": "Broche Cristal de Luna",
+      "description": "Un broche con forma de cristal facetado que recoge la luz como un pequeño prisma lunar. Se sujeta con imperdible de acero y queda precioso en chaquetas, gorros o bandoleras.",
+      "priceCents": 1600,
+      "categorySlug": "otros",
+      "status": "published",
+      "availability": "available",
+      "isFeatured": false,
+      "wallapopUrl": "https://es.wallapop.com/item/broche-cristal-de-luna",
+      "instagramUrl": null,
+      "materials": "Resina epoxi, pigmentos tornasolados y acero inoxidable",
+      "dimensions": "Aprox. 5 x 3 cm",
+      "care": "Evitar caídas y productos abrasivos.",
+      "publishedAt": "2026-12-08T10:00:00.000Z",
+      "soldAt": null,
+      "createdAt": "2026-11-29T10:00:00.000Z",
+      "updatedAt": "2026-12-08T10:00:00.000Z",
+      "images": [
+        {
+          "id": "d1000007-0000-4000-8000-000000000007",
+          "altText": "Broche de cristal facetado con reflejos azulados y dorados",
+          "format": "jpeg",
+          "variantWidths": [480, 960],
+          "width": 960,
+          "height": 960,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "c1000007-0000-4000-8000-000000000007",
+      "slug": "llavero-espada-legendaria",
+      "title": "Llavero Espada Legendaria",
+      "description": "Una espada de fantasía con guarda dorada y hoja plateada, inspirada en aventuras medievales. Resistente, ligera y con un acabado brillante que llama la atención.",
+      "priceCents": 1100,
+      "categorySlug": "llaveros",
+      "status": "published",
+      "availability": "available",
+      "isFeatured": false,
+      "wallapopUrl": "https://es.wallapop.com/item/llavero-espada-legendaria",
+      "instagramUrl": null,
+      "materials": "Resina, acero inoxidable y pintura acrílica",
+      "dimensions": "Aprox. 7 cm de largo",
+      "care": "Secar con paño suave si se moja.",
+      "publishedAt": "2026-12-11T10:00:00.000Z",
+      "soldAt": null,
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z",
+      "images": [
+        {
+          "id": "d1000008-0000-4000-8000-000000000008",
+          "altText": "Llavero con forma de espada plateada y guarda dorada",
+          "format": "jpeg",
+          "variantWidths": [480, 960],
+          "width": 960,
+          "height": 960,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "c1000008-0000-4000-8000-000000000008",
+      "slug": "pendientes-mariposa-pastel",
+      "title": "Pendientes Mariposa Pastel",
+      "description": "Mariposas en tonos pastel con alas translúcidas y un toque de purpurina. Suaves, románticos y muy ligeros para llevar todo el día.",
+      "priceCents": 1250,
+      "categorySlug": "pendientes",
+      "status": "published",
+      "availability": "available",
+      "isFeatured": false,
+      "wallapopUrl": "https://es.wallapop.com/item/pendientes-mariposa-pastel",
+      "instagramUrl": null,
+      "materials": "Resina translúcida, acero inoxidable y purpurina fina",
+      "dimensions": "Aprox. 4 cm de largo",
+      "care": "Evitar el agua y los cambios bruscos de temperatura.",
+      "publishedAt": "2026-12-13T10:00:00.000Z",
+      "soldAt": null,
+      "createdAt": "2026-12-04T10:00:00.000Z",
+      "updatedAt": "2026-12-13T10:00:00.000Z",
+      "images": [
+        {
+          "id": "d1000009-0000-4000-8000-000000000009",
+          "altText": "Pendientes de mariposa en tonos rosa y lavanda",
+          "format": "jpeg",
+          "variantWidths": [480, 960],
+          "width": 960,
+          "height": 960,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "c1000009-0000-4000-8000-000000000009",
+      "slug": "llavero-nube-de-azucar",
+      "title": "Llavero Nube de Azúcar",
+      "description": "Borrador de una nube algodonosa con estrellas colgantes. Todavía estoy ajustando el color antes de publicarlo.",
+      "priceCents": 950,
+      "categorySlug": "llaveros",
+      "status": "draft",
+      "availability": "available",
+      "isFeatured": false,
+      "wallapopUrl": null,
+      "instagramUrl": null,
+      "materials": "Resina y acero inoxidable",
+      "dimensions": "Aprox. 5 cm",
+      "care": null,
+      "publishedAt": null,
+      "soldAt": null,
+      "createdAt": "2026-12-15T10:00:00.000Z",
+      "updatedAt": "2026-12-15T10:00:00.000Z",
+      "images": [
+        {
+          "id": "d100000a-0000-4000-8000-00000000000a",
+          "altText": "Llavero de nube blanca con estrellas amarillas",
+          "format": "jpeg",
+          "variantWidths": [480, 960],
+          "width": 960,
+          "height": 960,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "c100000a-0000-4000-8000-00000000000a",
+      "slug": "broche-estrella-vintage",
+      "title": "Broche Estrella Vintage",
+      "description": "Broche antiguo retirado del catálogo público para conservar su historial. No está disponible para comprar.",
+      "priceCents": 1500,
+      "categorySlug": "otros",
+      "status": "archived",
+      "availability": "available",
+      "isFeatured": false,
+      "wallapopUrl": null,
+      "instagramUrl": null,
+      "materials": "Metal y esmalte",
+      "dimensions": "Aprox. 4 cm",
+      "care": null,
+      "publishedAt": "2026-10-01T10:00:00.000Z",
+      "soldAt": null,
+      "createdAt": "2026-09-20T10:00:00.000Z",
+      "updatedAt": "2026-11-15T10:00:00.000Z",
+      "images": [
+        {
+          "id": "d100000b-0000-4000-8000-00000000000b",
+          "altText": "Broche de estrella con acabado vintage",
+          "format": "jpeg",
+          "variantWidths": [480, 960],
+          "width": 960,
+          "height": 960,
+          "position": 0
+        }
+      ]
+    }
+  ],
+  "contentImages": [
+    {
+      "id": "e1000001-0000-4000-8000-000000000001",
+      "altText": "Llavero artesanal con dije de corazón turquesa sobre un soporte transparente",
+      "format": "webp",
+      "variantWidths": [128],
+      "width": 128,
+      "height": 171,
+      "createdAt": "2026-12-01T10:00:00.000Z"
+    },
+    {
+      "id": "e1000002-0000-4000-8000-000000000002",
+      "altText": "Rincón del taller con piezas hechas a mano y materiales de colores",
+      "format": "jpeg",
+      "variantWidths": [480, 960],
+      "width": 960,
+      "height": 960,
+      "createdAt": "2026-12-01T10:00:00.000Z"
+    }
+  ],
+  "siteContent": {
+    "hero": {
+      "title": "Tesoros hechos a mano, con un poco de magia",
+      "subtitle": "Pendientes, llaveros y pequeñas piezas inspiradas en tus mundos favoritos. Hechos a mano en Madrid, listos para encontrar un hogar.",
+      "imageId": "e1000001-0000-4000-8000-000000000001"
+    },
+    "about": {
+      "title": "Sobre Atelier Otaku",
+      "body": "Atelier Otaku nació de una mesa llena de cuentas, resinas y muchas ganas de crear. Hago piezas pequeñas y únicas inspiradas en el anime, los videojuegos, la fantasía y todo lo que brilla un poquito.\n\nCada pieza se piensa, se monta y se revisa a mano en Madrid. No hay producción en serie: lo que ves es lo que hay, y cada creación guarda esas pequeñas imperfecciones que la hacen especial.\n\nMe encanta imaginar objetos que acompañen el día a día: pendientes que llaman la atención, llaveros que cuentan una historia y broches que convierten un básico en algo tuyo.",
+      "imageId": "e1000002-0000-4000-8000-000000000002"
+    },
+    "commission": {
+      "intro": "¿Tienes una idea entre manos? Cuéntamela y vemos cómo convertirla en una pieza hecha a mano para ti.",
+      "process": "1. Cuéntame tu idea\nDescribe el personaje, los colores o el objeto en el que estás pensando. Si tienes una imagen de referencia, puedes adjuntarla.\n\n2. Presupuesto y alcance\nTe respondo con una propuesta de precio y plazo según los materiales y el detalle de la pieza.\n\n3. Aceptación\nSi te encaja, confirmamos los detalles por email o Instagram.\n\n4. Creación artesanal\nHago la pieza a mano y te comparto una foto antes de enviarla.\n\n5. Entrega\nAcordamos el canal de entrega o envío directamente contigo. En esta web no se realizan pagos: el pago y el envío se gestionan fuera de la web."
+    },
+    "social_links": {
+      "instagram": "https://www.instagram.com/otaku.atelier/",
+      "wallapop": "https://es.wallapop.com/user/atelierotaku-460902760",
+      "tiktok": "https://www.tiktok.com/@atelierotaku",
+      "x": "https://x.com/AtelierOtaku",
+      "email": "hola@atelierotaku.es",
+      "instagramDmUrl": "https://ig.me/m/otaku.atelier"
+    },
+    "announcement": "Hecho a mano en Madrid · Envíos a toda España a través de Wallapop"
+  }
+}

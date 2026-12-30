@@ -1,0 +1,38 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CollectionView from '../../../components/CollectionView.astro';
+import { getSnapshot } from '../../../lib/snapshot.ts';
+import { categoryBySlug, filterProducts } from '../../../lib/catalog.ts';
+
+export const getStaticPaths = (async () => {
+  const snapshot = await getSnapshot();
+  return snapshot.categories.map((category) => ({
+    params: { categoria: category.slug },
+    props: { categoryName: category.name },
+  }));
+}) satisfies GetStaticPaths;
+
+const { categoria } = Astro.params;
+const { categoryName } = Astro.props;
+const snapshot = await getSnapshot();
+const category = categoria ? categoryBySlug(snapshot, categoria) : undefined;
+const products = filterProducts(snapshot, { categorySlug: categoria });
+const title = categoryName ?? 'Categoría';
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title={`${title} · Colección`}
+  description={`${title} hechos a mano por Atelier Otaku en Madrid.`}
+  canonicalPath="/coleccion/"
+  robots="noindex, follow"
+>
+  <CollectionView
+    snapshot={snapshot}
+    products={products}
+    title={title}
+    intro={`Piezas de ${title.toLowerCase()} hechas a mano. Las vendidas se muestran en gris al final.`}
+    categorySlug={category?.slug}
+  />
+</BaseLayout>

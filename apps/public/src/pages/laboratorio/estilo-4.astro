@@ -1,0 +1,671 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LabNav from '../../components/LabNav.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import { getSnapshot } from '../../lib/snapshot.ts';
+import { categoryCounts, homeFeaturedProducts, selectHeroVisual } from '../../lib/catalog.ts';
+import { imageDimensions, imageSrcset, imageUrl } from '../../lib/media.ts';
+
+const snapshot = await getSnapshot();
+const featured = homeFeaturedProducts(snapshot);
+const hero = selectHeroVisual(snapshot);
+const counts = categoryCounts(snapshot);
+const categories = [...snapshot.categories].sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
+const { content } = snapshot;
+const socials = content.socialLinks;
+const aboutImage = content.about.imageId
+  ? snapshot.contentImages.find((image) => image.id === content.about.imageId)
+  : undefined;
+const socialsRow = [
+  socials.instagram ? { href: socials.instagram, label: 'Instagram', icon: 'instagram' as const } : null,
+  socials.wallapop ? { href: socials.wallapop, label: 'Wallapop', icon: 'wallapop' as const } : null,
+  socials.tiktok ? { href: socials.tiktok, label: 'TikTok', icon: 'tiktok' as const } : null,
+  socials.x ? { href: socials.x, label: 'X', icon: 'x' as const } : null,
+  socials.email ? { href: `mailto:${socials.email}`, label: 'Email', icon: 'mail' as const } : null,
+].filter((item): item is NonNullable<typeof item> => item !== null);
+---
+
+<BaseLayout
+  snapshot={snapshot}
+  title="Moonlit Couture"
+  description={`${content.hero.title}. ${content.hero.subtitle}`}
+  robots="noindex, nofollow"
+  bodyClass="theme-couture"
+  ogImage={hero ? imageUrl(hero, 960) : undefined}
+>
+  <div class="home home-couture">
+    <LabNav active={4} />
+
+    <section class="couture-hero">
+      <div class="couture-iridescent" aria-hidden="true"></div>
+      <div class="container couture-hero-grid">
+        <div class="couture-copy">
+          <p class="couture-kicker"><span aria-hidden="true">✦</span> Atelier Otaku · Madrid</p>
+          <h1>{content.hero.title}</h1>
+          <div class="couture-rule" aria-hidden="true"></div>
+          <p class="couture-sub">{content.hero.subtitle}</p>
+          <div class="cta-row couture-ctas">
+            <a class="btn btn-primary" href="/coleccion/">Ver la colección</a>
+            <a class="btn couture-btn-ghost" href="/encargos/">Encargos</a>
+          </div>
+        </div>
+
+        {
+          hero ? (
+            <figure class="couture-visual">
+              <img
+                src={imageUrl(hero)}
+                srcset={imageSrcset(hero)}
+                sizes="(max-width: 859px) 88vw, 42vw"
+                width={imageDimensions(hero).width}
+                height={imageDimensions(hero).height}
+                alt={hero.altText}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+              <svg class="couture-crescent" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <path d="M78 10a50 50 0 1 0 28 84A40 40 0 0 1 78 10Z" stroke="#fbde22" stroke-width="1.5" />
+              </svg>
+            </figure>
+          ) : null
+        }
+      </div>
+    </section>
+
+    <section class="section couture-featured" aria-labelledby="couture-destacados">
+      <div class="container">
+        <div class="couture-head">
+          <p class="couture-index">01 — Selección</p>
+          <div class="couture-head-row">
+            <h2 id="couture-destacados">Destacados</h2>
+            <a class="couture-link" href="/coleccion/">Ver toda la colección <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        {
+          featured.length > 0 ? (
+            <div class="product-grid couture-grid">
+              {featured.map((product, index) => (
+                <ProductCard snapshot={snapshot} product={product} eager={index < 2} />
+              ))}
+            </div>
+          ) : (
+            <div class="empty-state">
+              <h2>Muy pronto</h2>
+              <p>Estamos preparando las primeras piezas de la colección.</p>
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <section class="section couture-categories" aria-labelledby="couture-categorias">
+      <div class="container couture-categories-grid">
+        <div class="couture-head">
+          <p class="couture-index">02 — Colecciones</p>
+          <h2 id="couture-categorias">Explora por categoría</h2>
+        </div>
+        <div class="couture-category-list">
+          {categories.map((category, index) => (
+            <a class="couture-category" href={`/coleccion/categoria/${category.slug}/`}>
+              <span class="couture-category-index">{String(index + 1).padStart(2, '0')}</span>
+              <strong>{category.name}</strong>
+              <span class="couture-category-count">{counts.get(category.id) ?? 0} {((counts.get(category.id) ?? 0) === 1) ? 'pieza' : 'piezas'}</span>
+              <span class="couture-category-arrow" aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {
+      content.about ? (
+        <section class="section couture-about" aria-labelledby="couture-sobre">
+          <div class="container couture-about-grid">
+            <div class="couture-about-copy">
+              <p class="couture-index">03 — El taller</p>
+              <h2 id="couture-sobre">{content.about.title}</h2>
+              <p>{content.about.body.split('\n')[0]}</p>
+              <p>{content.about.body.split('\n')[1] ?? ''}</p>
+              <a class="couture-link" href="/sobre-mi/">Conoce el taller <span aria-hidden="true">→</span></a>
+            </div>
+            {
+              aboutImage ? (
+                <figure class="couture-about-image">
+                  <img
+                    src={imageUrl(aboutImage)}
+                    srcset={imageSrcset(aboutImage)}
+                    sizes="(max-width: 859px) 92vw, 40vw"
+                    width={imageDimensions(aboutImage).width}
+                    height={imageDimensions(aboutImage).height}
+                    alt={aboutImage.altText}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
+              ) : null
+            }
+          </div>
+        </section>
+      ) : null
+    }
+
+    <section class="section couture-commission-section" aria-labelledby="couture-encargos">
+      <div class="container">
+        <div class="couture-commission">
+          <p class="couture-index">04 — Encargos</p>
+          <h2 id="couture-encargos">¿Tienes una idea entre manos?</h2>
+          <p>{content.commission.intro}</p>
+          <div class="cta-row couture-ctas">
+            <a class="btn btn-primary" href="/encargos/">Pedir un encargo</a>
+            {socials.instagramDmUrl ? (
+              <a class="btn couture-btn-ghost" href={socials.instagramDmUrl} target="_blank" rel="noopener noreferrer">
+                Escribir por Instagram
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section couture-socials" aria-labelledby="couture-redes">
+      <div class="container">
+        <div class="couture-head">
+          <p class="couture-index">05 — Contacto</p>
+          <h2 id="couture-redes">Encuéntrame en redes</h2>
+        </div>
+        <div class="social-row couture-social-row">
+          {socialsRow.map((item) => (
+            <a
+              class="social-pill couture-social-pill"
+              href={item.href}
+              target={item.icon === 'mail' ? undefined : '_blank'}
+              rel={item.icon === 'mail' ? undefined : 'noopener noreferrer'}
+            >
+              <Icon name={item.icon} />
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  :global(body.theme-couture) {
+    --couture-bg: #05052f;
+    --couture-bg-soft: #0a0a44;
+    --couture-cream: #f7f1e3;
+    --couture-gold: #fbde22;
+    background: var(--couture-bg);
+  }
+
+  .home-couture {
+    --couture-bg: #05052f;
+    --couture-bg-soft: #0a0a44;
+    --couture-cream: #f7f1e3;
+    --couture-gold: #fbde22;
+    background: var(--couture-bg);
+    color: var(--couture-cream);
+    padding-bottom: 1px;
+  }
+
+  :global(body.theme-couture .site-header) {
+    background: rgb(5 5 47 / 92%);
+    border-bottom: 1px solid rgb(251 222 34 / 28%);
+  }
+
+  :global(body.theme-couture .site-header .brand),
+  :global(body.theme-couture .site-header .brand-name),
+  :global(body.theme-couture .site-header .desktop-nav a),
+  :global(body.theme-couture .site-header .icon-link),
+  :global(body.theme-couture .site-header .mobile-menu summary) {
+    color: var(--couture-cream);
+  }
+
+  :global(body.theme-couture .site-header .icon-link) {
+    background: rgb(255 248 232 / 8%);
+  }
+
+  :global(body.theme-couture .site-header .icon-link:hover) {
+    background: var(--couture-gold);
+    color: var(--couture-bg);
+  }
+
+  :global(body.theme-couture .site-header .desktop-nav a:hover),
+  :global(body.theme-couture .site-header .desktop-nav a[aria-current='page']) {
+    background: rgb(251 222 34 / 14%);
+    color: var(--couture-gold);
+  }
+
+  :global(body.theme-couture .site-header .mobile-menu summary) {
+    border-color: var(--couture-gold);
+  }
+
+  :global(body.theme-couture .site-header .mobile-menu[open] summary) {
+    background: var(--couture-gold);
+    color: var(--couture-bg);
+  }
+
+  :global(body.theme-couture .site-header .mobile-menu-panel) {
+    background: #0b0b48;
+    border-color: rgb(251 222 34 / 28%);
+  }
+
+  :global(body.theme-couture .site-header .mobile-menu-panel a) {
+    color: var(--couture-cream);
+  }
+
+  :global(body.theme-couture .site-header .mobile-menu-panel a:hover) {
+    background: rgb(251 222 34 / 14%);
+    color: var(--couture-gold);
+  }
+
+  :global(body.theme-couture .site-footer) {
+    background: #03031f;
+    margin-top: 0;
+  }
+
+  .home-couture :global(h1),
+  .home-couture :global(h2) {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--couture-cream);
+  }
+
+  .home-couture h1 {
+    font-style: italic;
+  }
+
+  .couture-hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 80% 18%, rgb(124 58 237 / 26%), transparent 38%),
+      radial-gradient(circle at 12% 86%, rgb(251 222 34 / 8%), transparent 34%),
+      linear-gradient(165deg, #04042a, var(--couture-bg) 62%, #0a0a48);
+    padding-block: clamp(48px, 8vw, 104px);
+  }
+
+  .couture-iridescent {
+    position: absolute;
+    inset: auto -10% -55% 40%;
+    height: 70%;
+    background: conic-gradient(from 120deg, transparent, rgb(103 232 249 / 12%), rgb(124 58 237 / 22%), rgb(251 222 34 / 12%), transparent);
+    filter: blur(60px);
+    pointer-events: none;
+  }
+
+  .couture-hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .couture-copy {
+    display: grid;
+    gap: 18px;
+  }
+
+  .couture-kicker {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--couture-gold);
+  }
+
+  .couture-copy h1 {
+    font-size: clamp(2.7rem, 8vw, 5.2rem);
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  .couture-rule {
+    width: 72px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--couture-gold), transparent);
+  }
+
+  .couture-sub {
+    color: rgb(247 241 227 / 76%);
+    font-size: clamp(1.05rem, 2.3vw, 1.2rem);
+    max-width: 52ch;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .couture-ctas .btn {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .couture-btn-ghost {
+    background: transparent;
+    border-color: rgb(251 222 34 / 60%);
+    color: var(--couture-gold);
+  }
+
+  .couture-btn-ghost:hover {
+    background: rgb(251 222 34 / 12%);
+  }
+
+  .couture-visual {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 430px);
+    aspect-ratio: 4 / 5;
+    padding: 12px;
+    border: 1px solid rgb(251 222 34 / 35%);
+    background: linear-gradient(155deg, rgb(251 222 34 / 8%), transparent 40%, rgb(124 58 237 / 18%));
+  }
+
+  .couture-visual::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgb(247 241 227 / 14%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .couture-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .couture-crescent {
+    position: absolute;
+    width: 86px;
+    right: -34px;
+    top: -34px;
+    z-index: 3;
+  }
+
+  .couture-head {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+
+  .couture-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .couture-head h2 {
+    font-size: clamp(2rem, 4.8vw, 3.1rem);
+  }
+
+  .couture-index {
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--couture-gold);
+  }
+
+  .couture-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--couture-gold);
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid rgb(251 222 34 / 40%);
+  }
+
+  .couture-link:hover {
+    border-bottom-color: var(--couture-gold);
+  }
+
+  .couture-featured {
+    background: var(--couture-bg);
+  }
+
+  .couture-grid {
+    gap: 20px;
+  }
+
+  .couture-featured :global(.product-card) {
+    background: transparent;
+    border: 1px solid rgb(247 241 227 / 16%);
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--couture-cream);
+  }
+
+  .couture-featured :global(.product-card:hover) {
+    transform: translateY(-3px);
+    border-color: rgb(251 222 34 / 55%);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 30%);
+  }
+
+  .couture-featured :global(.product-cover) {
+    background: #0e0e4a;
+    border-bottom: 1px solid rgb(247 241 227 / 12%);
+  }
+
+  .couture-featured :global(.product-card-body) {
+    padding: 16px 14px 18px;
+  }
+
+  .couture-featured :global(.product-card-title) {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 400;
+    color: var(--couture-cream);
+  }
+
+  .couture-featured :global(.product-card-meta) {
+    color: rgb(247 241 227 / 58%);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+  }
+
+  .couture-featured :global(.product-card-price) {
+    color: var(--couture-gold);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .couture-featured :global(.product-card-badge) {
+    border-radius: 0;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+  }
+
+  .couture-featured :global(.product-card.is-sold) {
+    background: rgb(247 241 227 / 4%);
+    border-color: rgb(247 241 227 / 9%);
+  }
+
+  .couture-featured :global(.product-card.is-sold .product-card-title),
+  .couture-featured :global(.product-card.is-sold .product-card-price) {
+    color: rgb(247 241 227 / 46%);
+  }
+
+  .couture-categories {
+    background: var(--couture-bg-soft);
+    border-block: 1px solid rgb(247 241 227 / 10%);
+  }
+
+  .couture-categories-grid {
+    display: grid;
+    gap: 24px;
+  }
+
+  .couture-category-list {
+    display: grid;
+  }
+
+  .couture-category {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 16px;
+    min-height: 72px;
+    padding: 14px 4px;
+    border-bottom: 1px solid rgb(247 241 227 / 14%);
+    color: var(--couture-cream);
+    text-decoration: none;
+    transition: padding 160ms ease, color 160ms ease;
+  }
+
+  .couture-category:first-child {
+    border-top: 1px solid rgb(247 241 227 / 14%);
+  }
+
+  .couture-category:hover {
+    color: var(--couture-gold);
+    padding-left: 10px;
+  }
+
+  .couture-category-index {
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    color: rgb(247 241 227 / 46%);
+  }
+
+  .couture-category strong {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    line-height: 1.1;
+  }
+
+  .couture-category-count {
+    font-size: 0.8rem;
+    color: rgb(247 241 227 / 54%);
+    white-space: nowrap;
+  }
+
+  .couture-category-arrow {
+    color: var(--couture-gold);
+    font-size: 1.2rem;
+  }
+
+  .couture-about {
+    background: var(--couture-bg);
+  }
+
+  .couture-about-grid {
+    display: grid;
+    gap: 36px;
+    align-items: center;
+  }
+
+  .couture-about-copy {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+
+  .couture-about-copy h2 {
+    font-size: clamp(2rem, 4.6vw, 3rem);
+  }
+
+  .couture-about-copy p:not(.couture-index) {
+    color: rgb(247 241 227 / 78%);
+    font-weight: 300;
+    line-height: 1.75;
+    max-width: 58ch;
+  }
+
+  .couture-about-image {
+    position: relative;
+    padding: 10px;
+    border: 1px solid rgb(251 222 34 / 30%);
+  }
+
+  .couture-about-image img {
+    width: 100%;
+    height: auto;
+    filter: saturate(0.92) contrast(1.04);
+  }
+
+  .couture-commission-section {
+    background: var(--couture-bg);
+    padding-top: 0;
+  }
+
+  .couture-commission {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: clamp(30px, 6vw, 64px) clamp(18px, 4vw, 48px);
+    border: 1px solid rgb(251 222 34 / 35%);
+    background:
+      radial-gradient(circle at 50% 0%, rgb(251 222 34 / 10%), transparent 50%),
+      rgb(247 241 227 / 3%);
+  }
+
+  .couture-commission h2 {
+    font-size: clamp(1.9rem, 4.6vw, 2.9rem);
+    max-width: 22ch;
+    font-style: italic;
+  }
+
+  .couture-commission p:not(.couture-index) {
+    color: rgb(247 241 227 / 76%);
+    max-width: 56ch;
+    font-weight: 300;
+  }
+
+  .couture-commission .cta-row {
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .couture-socials {
+    background: var(--couture-bg);
+    padding-top: 0;
+  }
+
+  .couture-social-pill {
+    background: transparent;
+    border-color: rgb(247 241 227 / 22%);
+    color: var(--couture-cream);
+    border-radius: 0;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  .couture-social-pill:hover {
+    background: var(--couture-gold);
+    border-color: var(--couture-gold);
+    color: var(--couture-bg);
+  }
+
+  @media (min-width: 860px) {
+    .couture-hero-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 60px;
+    }
+
+    .couture-categories-grid {
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+      gap: 56px;
+      align-items: start;
+    }
+
+    .couture-about-grid {
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 64px;
+    }
+  }
+</style>
